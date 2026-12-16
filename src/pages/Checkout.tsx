@@ -10,9 +10,11 @@ import { Track } from '../App';
 import { saveOrder } from '../lib/supabase';
 import {
   calculateShipping,
+  getDiscUnitsPerItem,
   getShippingFormatForTrack,
   inferShippingZoneFromCountry,
   SHIPPING_FORMAT_LABELS,
+  SHIPPING_RATES,
   SHIPPING_ZONE_LABELS,
   ShippingZone,
 } from '../lib/shipping';
@@ -199,7 +201,8 @@ export const Checkout: React.FC<CheckoutProps> = ({ checkoutItem, onClearCheckou
           setQuantity(storedQty);
 
           const itemFormat = getShippingFormatForTrack(parsedItem.track);
-          const recoveredShipping = calculateShipping(itemFormat, storedZone, storedQty);
+          const recoveredDiscCount = storedQty * getDiscUnitsPerItem(parsedItem.track);
+          const recoveredShipping = calculateShipping(itemFormat, storedZone, recoveredDiscCount);
           const recoveredTotal = Number((parsedItem.track.price * storedQty + recoveredShipping).toFixed(2));
           
           const txVal = params.get('tx') || `PAYID-PP-${Math.random().toString(36).substring(2, 9).toUpperCase()}`;
@@ -304,8 +307,11 @@ export const Checkout: React.FC<CheckoutProps> = ({ checkoutItem, onClearCheckou
 
   // Derived pricing with shipping
   const shippingFormat = localCheckoutItem ? getShippingFormatForTrack(localCheckoutItem.track) : 'single';
+  const discUnitsPerItem = localCheckoutItem ? getDiscUnitsPerItem(localCheckoutItem.track) : 1;
+  const totalDiscCount = quantity * discUnitsPerItem;
+  const activeRate = SHIPPING_RATES[shippingFormat][shippingZone];
   const subtotal = localCheckoutItem ? Number((localCheckoutItem.track.price * quantity).toFixed(2)) : 0;
-  const shippingCost = localCheckoutItem ? calculateShipping(shippingFormat, shippingZone, quantity) : 0;
+  const shippingCost = localCheckoutItem ? calculateShipping(shippingFormat, shippingZone, totalDiscCount) : 0;
   const totalAmount = Number((subtotal + shippingCost).toFixed(2));
 
   // Redirect to PayPal Traditional Standard Checkout
@@ -526,9 +532,9 @@ export const Checkout: React.FC<CheckoutProps> = ({ checkoutItem, onClearCheckou
                             onChange={(e) => setShippingZone(e.target.value as ShippingZone)}
                             className="w-full px-3 py-2 border-2 border-black font-mono text-xs bg-white focus:outline-none cursor-pointer"
                           >
-                            <option value="es">España ({calculateShipping(shippingFormat, 'es', quantity).toFixed(2)} €)</option>
-                            <option value="eu">Europa ({calculateShipping(shippingFormat, 'eu', quantity).toFixed(2)} €)</option>
-                            <option value="world">Resto del mundo ({calculateShipping(shippingFormat, 'world', quantity).toFixed(2)} €)</option>
+                            <option value="es">España ({calculateShipping(shippingFormat, 'es', totalDiscCount).toFixed(2)} €)</option>
+                            <option value="eu">Europa ({calculateShipping(shippingFormat, 'eu', totalDiscCount).toFixed(2)} €)</option>
+                            <option value="world">Resto del mundo ({calculateShipping(shippingFormat, 'world', totalDiscCount).toFixed(2)} €)</option>
                           </select>
                         </div>
                       </div>
@@ -729,6 +735,11 @@ export const Checkout: React.FC<CheckoutProps> = ({ checkoutItem, onClearCheckou
                     </span>
                     <span className="font-bold whitespace-nowrap">{shippingCost.toFixed(2)} EUR</span>
                   </div>
+                  {totalDiscCount > 1 && (
+                    <div className="text-[10px] text-zinc-500">
+                      1.º {activeRate.first.toFixed(2)} € + {totalDiscCount - 1} adic. × {activeRate.additional.toFixed(2)} €
+                    </div>
+                  )}
                   <div className="flex justify-between border-t border-zinc-400 pt-2 font-bold text-sm mt-1.5">
                     <span>Total:</span>
                     <span className="text-[#FF0055]">{totalAmount.toFixed(2)} EUR</span>

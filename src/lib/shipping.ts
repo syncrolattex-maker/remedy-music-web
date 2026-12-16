@@ -44,16 +44,40 @@ export function getShippingFormatForTrack(track: Track): ShippingFormat {
 }
 
 /**
- * Calculates total shipping cost in EUR for a given format, zone, and unit quantity.
+ * Returns a short, human-readable format label for a specific catalog item.
+ */
+export function getItemFormatBadge(track: Track): string {
+  if (track.format === 'cassette') return 'Cassette';
+  return getShippingFormatForTrack(track) === 'lp' ? 'LP 12”' : 'Single 7”';
+}
+
+/**
+ * Number of physical discs included in a single unit of the catalog item.
+ */
+export function getDiscUnitsPerItem(track: Track): number {
+  if (track.id === 'rap-5') return 2; // PREORDER DJ Pack (2 Copies)
+  return 1;
+}
+
+/**
+ * Calculates total shipping cost in EUR for a given format, zone, and disc count.
  */
 export function calculateShipping(
   format: ShippingFormat,
   zone: ShippingZone,
-  quantity: number = 1
+  discCount: number = 1
 ): number {
-  const safeQty = Math.max(1, Math.floor(quantity));
+  const safeCount = Math.max(1, Math.floor(discCount));
   const rate = SHIPPING_RATES[format][zone];
-  return Number((rate.first + (safeQty - 1) * rate.additional).toFixed(2));
+  return Number((rate.first + (safeCount - 1) * rate.additional).toFixed(2));
+}
+
+/**
+ * Returns the starting Spain shipping rate for a given track.
+ */
+export function getBaseShippingPrice(track: Track): number {
+  const format = getShippingFormatForTrack(track);
+  return calculateShipping(format, 'es', getDiscUnitsPerItem(track));
 }
 
 const EUROPEAN_COUNTRIES = new Set([

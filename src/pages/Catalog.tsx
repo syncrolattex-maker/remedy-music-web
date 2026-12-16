@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useParams, useNavigate, useLocation, Link } from 'react-router-dom';
 import { Play, Pause, CreditCard, Search, X, Truck } from 'lucide-react';
 import { Track } from '../App';
+import { getBaseShippingPrice, getItemFormatBadge } from '../lib/shipping';
 
 interface CatalogProps {
   currentTrack: Track | null;
@@ -658,6 +659,10 @@ const AlbumCard: React.FC<AlbumCardProps> = ({ track, currentTrack, isPlaying, o
         <p className="font-mono text-xs text-zinc-800 font-medium truncate leading-none">
           {track.artist}
         </p>
+        <div className="flex items-center justify-between gap-2 font-mono text-[10px] text-zinc-800 border-t border-black/15 pt-2 mt-0.5">
+          <span className="font-bold uppercase">{getItemFormatBadge(track)}</span>
+          <span>Envío desde {getBaseShippingPrice(track).toFixed(2).replace('.', ',')} €</span>
+        </div>
 
         {/* VARIANT SELECTORS */}
         {hasVariants && (
