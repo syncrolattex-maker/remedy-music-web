@@ -8,6 +8,7 @@ import { useLocation } from 'react-router-dom';
 import { MapPin, Truck, Phone, Mail, User, CheckCircle, CreditCard, ArrowLeft } from 'lucide-react';
 import { Track } from '../App';
 import { saveOrder } from '../lib/supabase';
+import { getCatalogCoverUrl } from '../data/catalog';
 import {
   calculateShipping,
   getDiscUnitsPerItem,
@@ -375,21 +376,7 @@ export const Checkout: React.FC<CheckoutProps> = ({ checkoutItem, onClearCheckou
     );
   }
 
-  const getSleeveImage = () => {
-    if (localCheckoutItem.track.id === '45-1') return '/catalog/thats_the_way_cover.png';
-    if (localCheckoutItem.track.id === '45-2') return '/catalog/freedust_cover.jpg';
-    if (localCheckoutItem.track.id === '45-3') return '/catalog/compro_oro_cover.jpg';
-    if (localCheckoutItem.track.id === '45-4') return '/catalog/we_can_fly_cover.jpg';
-    if (localCheckoutItem.track.id === 'rap-1') return '/catalog/kendall_syndrome_cover.jpg';
-    if (localCheckoutItem.track.id === 'rap-2') return '/catalog/safary_cover.png';
-    if (localCheckoutItem.track.id === 'rap-3') return '/catalog/the_mixtape_2025_cover.jpg';
-    if (localCheckoutItem.track.id === 'tape-1') return '/catalog/control_remoto_cover.jpg';
-    if (localCheckoutItem.track.id === 'tape-2') return '/catalog/arrugas_en_el_chandal_cover_case.png';
-    if (localCheckoutItem.track.id === 'tape-3') return '/catalog/geometria_variable_cover.jpg';
-    return '';
-  };
-
-  const coverImage = getSleeveImage();
+  const coverImage = getCatalogCoverUrl(localCheckoutItem.track);
 
   return (
     <main className="w-full min-h-screen bg-surface text-black p-6 md:p-12 font-sans pb-32">

@@ -24,6 +24,10 @@ export interface Track {
   title: string;
   artist: string;
   format: 'vinyl' | 'cassette' | 'beats';
+  subfamily?: '45s Club' | 'Raps' | 'Tape Series' | 'Beats';
+  shippingFormat?: 'lp' | 'single';
+  soldOut?: boolean;
+  isCustom?: boolean;
   audioUrl: string;
   coverUrl?: string;
   price: number;

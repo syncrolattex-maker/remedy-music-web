@@ -37,7 +37,10 @@ export const SHIPPING_FORMAT_LABELS: Record<ShippingFormat, string> = {
  * Cassettes, 7" singles, and center adapters share the 'single' rate.
  */
 export function getShippingFormatForTrack(track: Track): ShippingFormat {
-  if (track.id.startsWith('rap-') || track.id === 'beat-3') {
+  if (track.shippingFormat === 'lp' || track.shippingFormat === 'single') {
+    return track.shippingFormat;
+  }
+  if (track.subfamily === 'Raps' || track.id.startsWith('rap-') || track.id === 'beat-3') {
     return 'lp';
   }
   return 'single';
