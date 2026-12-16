@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { useParams, useNavigate, useLocation } from 'react-router-dom';
-import { Play, Pause, CreditCard } from 'lucide-react';
+import { useParams, useNavigate, useLocation, Link } from 'react-router-dom';
+import { Play, Pause, CreditCard, Search, X, Truck } from 'lucide-react';
 import { Track } from '../App';
 
 interface CatalogProps {
@@ -490,9 +490,9 @@ const AlbumCard: React.FC<AlbumCardProps> = ({ track, currentTrack, isPlaying, o
   };
 
   return (
-    <div
+    <article
       style={{ backgroundColor: track.color }}
-      className="brutalist-border p-4 text-black flex flex-col justify-between group transition-transform duration-300 relative select-none hover:-translate-y-1"
+      className="brutalist-border p-4 text-black flex flex-col justify-between group transition-transform duration-300 relative select-none hover:-translate-y-1 min-w-0"
     >
       {/* MEDIA WRAPPER & HOVER SLIDER */}
       <div className="w-full relative mb-4 aspect-square overflow-visible">
@@ -502,17 +502,17 @@ const AlbumCard: React.FC<AlbumCardProps> = ({ track, currentTrack, isPlaying, o
           recordImage ? (
             /* Custom Vinyl with actual image cropped to circle */
             <div 
-              className={`absolute top-[6%] left-[6%] w-[88%] h-[88%] rounded-full z-0 transition-all duration-500 group-hover:translate-x-20 group-hover:rotate-180 flex items-center justify-center shadow-md ${
+              className={`absolute top-[6%] left-[6%] w-[88%] h-[88%] rounded-full z-0 transition-transform duration-500 group-hover:translate-x-12 group-hover:rotate-180 flex items-center justify-center shadow-md ${
                 isTrackPlaying ? 'animate-spin-slow' : ''
               }`}
               style={{ clipPath: 'circle(49% at 50% 50%)' }}
             >
-              <img src={recordImage} alt="Vinyl Record" className="w-full h-full object-cover" />
+              <img src={recordImage} alt={`${track.title} vinyl`} className="w-full h-full object-cover" loading="lazy" />
             </div>
           ) : (
             /* Generic CSS-drawn vinyl */
             <div 
-              className={`absolute ${hasCustomSleeve ? 'top-[6%] left-[6%]' : 'top-2 right-0'} w-[88%] aspect-square rounded-full bg-[#121212] border-4 border-[#222] z-0 transition-all duration-500 group-hover:translate-x-20 group-hover:rotate-180 flex items-center justify-center shadow-md ${
+              className={`absolute ${hasCustomSleeve ? 'top-[6%] left-[6%]' : 'top-2 right-0'} w-[88%] aspect-square rounded-full bg-[#121212] border-4 border-[#222] z-0 transition-transform duration-500 group-hover:translate-x-12 group-hover:rotate-180 flex items-center justify-center shadow-md ${
                 isTrackPlaying ? 'animate-spin-slow' : ''
               }`}
             >
@@ -531,20 +531,18 @@ const AlbumCard: React.FC<AlbumCardProps> = ({ track, currentTrack, isPlaying, o
           recordImage ? (
             /* Custom cassette tape image sliding out */
             <div 
-              className={`absolute top-[18%] left-[9%] w-[82%] h-[64%] z-0 transition-all duration-500 flex items-center justify-center select-none drop-shadow-[4px_4px_0px_#000] ${
+              className={`absolute top-[18%] left-[9%] w-[82%] h-[64%] z-0 transition-transform duration-500 flex items-center justify-center select-none drop-shadow-[4px_4px_0px_#000] ${
                 isTrackPlaying 
-                  ? 'translate-x-[72%] rotate-[8deg]' 
-                  : 'translate-x-0 group-hover:translate-x-[72%] group-hover:rotate-[8deg]'
+                  ? 'translate-x-[55%] rotate-[6deg]' 
+                  : 'translate-x-0 group-hover:translate-x-[55%] group-hover:rotate-[6deg]'
               }`}
             >
-              <img src={recordImage} alt="Cassette Tape" className="w-full h-full object-contain" />
+              <img src={recordImage} alt={`${track.title} cassette`} className="w-full h-full object-contain" loading="lazy" />
               {/* Spinning Reels overlay (aligned for landscape tape) */}
               <div className="absolute inset-0 pointer-events-none">
-                {/* Left Reel */}
                 <div className="absolute left-[36.2%] top-[46.5%] -translate-x-1/2 -translate-y-1/2">
                   <CassetteReel isPlaying={isTrackPlaying} bgClass="bg-transparent" />
                 </div>
-                {/* Right Reel */}
                 <div className="absolute left-[63.8%] top-[46.5%] -translate-x-1/2 -translate-y-1/2">
                   <CassetteReel isPlaying={isTrackPlaying} bgClass="bg-transparent" />
                 </div>
@@ -553,10 +551,10 @@ const AlbumCard: React.FC<AlbumCardProps> = ({ track, currentTrack, isPlaying, o
           ) : (
             /* Generic CSS-drawn landscape cassette */
             <div 
-              className={`absolute top-[18%] left-[9%] w-[82%] h-[64%] bg-[#1c1c1c] border-3 border-black z-0 transition-all duration-500 rounded p-1.5 flex flex-col justify-between shadow-[4px_4px_0px_0px_#000] select-none ${
+              className={`absolute top-[18%] left-[9%] w-[82%] h-[64%] bg-[#1c1c1c] border-3 border-black z-0 transition-transform duration-500 rounded p-1.5 flex flex-col justify-between shadow-[4px_4px_0px_0px_#000] select-none ${
                 isTrackPlaying 
-                  ? 'translate-x-[72%] rotate-[8deg]' 
-                  : 'translate-x-0 group-hover:translate-x-[72%] group-hover:rotate-[8deg]'
+                  ? 'translate-x-[55%] rotate-[6deg]' 
+                  : 'translate-x-0 group-hover:translate-x-[55%] group-hover:rotate-[6deg]'
               }`}
             >
               <div className="w-full h-[40%] bg-[#00F0FF] text-black text-[5px] font-mono font-bold flex flex-col items-center justify-center border-2 border-black p-0.5 leading-none">
@@ -574,7 +572,7 @@ const AlbumCard: React.FC<AlbumCardProps> = ({ track, currentTrack, isPlaying, o
 
         {track.format === 'beats' && (
           <div 
-            className="absolute top-4 right-0 w-[82%] aspect-square bg-[#00F0FF] border-3 border-black z-0 transition-transform duration-500 group-hover:translate-x-16 group-hover:rotate-12 p-1.5 flex flex-col justify-between shadow-md"
+            className="absolute top-4 right-0 w-[82%] aspect-square bg-[#00F0FF] border-3 border-black z-0 transition-transform duration-500 group-hover:translate-x-10 group-hover:rotate-12 p-1.5 flex flex-col justify-between shadow-md"
           >
             <div className="w-1/3 h-5 bg-zinc-400 border border-black self-end rounded-t-sm flex items-center justify-center">
               <div className="w-1 h-3 bg-black"></div>
@@ -587,7 +585,7 @@ const AlbumCard: React.FC<AlbumCardProps> = ({ track, currentTrack, isPlaying, o
         )}
 
         {/* 2. SLEEVE COVER (ON TOP) */}
-        <div className="z-10 absolute inset-0 w-full h-full transition-transform duration-300 group-hover:-translate-y-2">
+        <div className="z-10 absolute inset-0 w-full h-full transition-transform duration-300 group-hover:-translate-y-1.5">
           {hasCustomSleeve ? (
             getCoverImage() ? (
               track.format === 'vinyl' ? (
@@ -614,7 +612,8 @@ const AlbumCard: React.FC<AlbumCardProps> = ({ track, currentTrack, isPlaying, o
                 <img 
                   src={getCoverImage()} 
                   alt={track.title} 
-                  className="w-full h-full object-cover select-none pointer-events-none border-2 border-black" 
+                  className="w-full h-full object-cover select-none pointer-events-none border-2 border-black"
+                  loading="lazy"
                 />
               )
             ) : (
@@ -630,68 +629,72 @@ const AlbumCard: React.FC<AlbumCardProps> = ({ track, currentTrack, isPlaying, o
         </div>
           
           {/* Play Overlay Button */}
-          <button
-            onClick={() => onPlayTrack(track)}
-            className="absolute bottom-3 right-3 p-3 bg-[#FF0055] text-white border-2 border-black rounded-full hover:bg-black active:translate-y-0.5 transition-all shadow-[2px_2px_0px_0px_#000] z-20"
-          >
-            {isTrackPlaying ? (
-              <Pause className="w-4 h-4 fill-current animate-pulse" />
-            ) : (
-              <Play className="w-4 h-4 fill-current" />
-            )}
-          </button>
+          {track.audioUrl && (
+            <button
+              type="button"
+              onClick={() => onPlayTrack(track)}
+              aria-label={isTrackPlaying ? `Pausar ${track.title}` : `Reproducir ${track.title}`}
+              className="absolute bottom-3 right-3 p-3 bg-[#FF0055] text-white border-2 border-black rounded-full hover:bg-black active:translate-y-0.5 transition-transform shadow-[2px_2px_0px_0px_#000] z-20 cursor-pointer"
+            >
+              {isTrackPlaying ? (
+                <Pause className="w-4 h-4 fill-current" />
+              ) : (
+                <Play className="w-4 h-4 fill-current" />
+              )}
+            </button>
+          )}
         </div>
 
       {/* INFO, PRICE & VARIANTS */}
       <div className="flex flex-col gap-2 mt-2">
         <div className="flex justify-between items-start gap-2">
-          <h3 className="font-heading text-xl uppercase truncate leading-none pt-1">
+          <h3 className="font-heading text-2xl uppercase leading-none pt-0.5 min-w-0 break-words">
             {track.title}
           </h3>
-          <span className="font-mono text-xs font-bold bg-black text-white px-2 py-0.5 border border-black">
-            ${track.price.toFixed(2)}
+          <span className="font-mono text-xs font-bold bg-black text-[#FFDE00] px-2 py-1 border border-black shrink-0">
+            {track.price.toFixed(2)} €
           </span>
         </div>
-        <p className="font-mono text-[10px] text-zinc-700 uppercase tracking-wider truncate leading-none">
+        <p className="font-mono text-xs text-zinc-800 font-medium truncate leading-none">
           {track.artist}
         </p>
 
         {/* VARIANT SELECTORS */}
         {hasVariants && (
-          <div className="mt-2 flex flex-col gap-1 border-t border-black/10 pt-2">
-            <span className="font-mono text-[8px] uppercase tracking-wider text-zinc-700 font-bold">Edición / Color:</span>
+          <div className="mt-2 flex flex-col gap-1.5 border-t border-black/15 pt-2">
+            <span className="font-mono text-[10px] text-zinc-800 font-bold">Edición / Color:</span>
             <div className="flex gap-2.5 items-center">
               {track.id === '45-1' && (
                 <>
-                  {/* Variant 1: Black (Standard) */}
                   <button 
                     type="button"
                     onClick={() => setSelectedVariant(1)}
                     title="Black Vinyl (Standard)"
-                    className={`w-5.5 h-5.5 rounded-full bg-black border-2 transition-all cursor-pointer ${selectedVariant === 1 ? 'border-secondary scale-110 shadow-[2px_2px_0_0_#000]' : 'border-zinc-500 hover:scale-105'}`}
+                    aria-label="Black Vinyl Standard"
+                    className={`w-6 h-6 rounded-full bg-black border-2 transition-transform cursor-pointer ${selectedVariant === 1 ? 'border-secondary scale-110 shadow-[2px_2px_0_0_#000]' : 'border-zinc-500 hover:scale-105'}`}
                   />
-                  {/* Variant 2: Red (Standard) */}
                   <button 
                     type="button"
                     onClick={() => setSelectedVariant(2)}
                     title="Red Vinyl (Standard)"
-                    className={`w-5.5 h-5.5 rounded-full bg-red-600 border-2 transition-all cursor-pointer ${selectedVariant === 2 ? 'border-secondary scale-110 shadow-[2px_2px_0_0_#000]' : 'border-zinc-500 hover:scale-105'}`}
+                    aria-label="Red Vinyl Standard"
+                    className={`w-6 h-6 rounded-full bg-red-600 border-2 transition-transform cursor-pointer ${selectedVariant === 2 ? 'border-secondary scale-110 shadow-[2px_2px_0_0_#000]' : 'border-zinc-500 hover:scale-105'}`}
                   />
-                  {/* Variant 3: Black (Spiral label) */}
                   <button 
                     type="button"
                     onClick={() => setSelectedVariant(3)}
                     title="Black Vinyl (Spiral Label)"
-                    className={`w-5.5 h-5.5 rounded-full bg-black border-2 transition-all flex items-center justify-center cursor-pointer ${selectedVariant === 3 ? 'border-secondary scale-110 shadow-[2px_2px_0_0_#000]' : 'border-zinc-500 hover:scale-105'}`}
+                    aria-label="Black Vinyl Spiral Label"
+                    className={`w-6 h-6 rounded-full bg-black border-2 transition-transform flex items-center justify-center cursor-pointer ${selectedVariant === 3 ? 'border-secondary scale-110 shadow-[2px_2px_0_0_#000]' : 'border-zinc-500 hover:scale-105'}`}
                   >
-                    <div className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
+                    <div className="w-1.5 h-1.5 rounded-full bg-white" />
                   </button>
-                  {/* Variant 4: Cola (Spiral label) */}
                   <button 
                     type="button"
                     onClick={() => setSelectedVariant(4)}
                     title="Cola Vinyl - Spiral Label"
-                    className={`w-5.5 h-5.5 rounded-full bg-[#4A2010] border-2 transition-all flex items-center justify-center cursor-pointer ${selectedVariant === 4 ? 'border-secondary scale-110 shadow-[2px_2px_0_0_#000]' : 'border-zinc-500 hover:scale-105'}`}
+                    aria-label="Cola Vinyl Spiral Label"
+                    className={`w-6 h-6 rounded-full bg-[#4A2010] border-2 transition-transform flex items-center justify-center cursor-pointer ${selectedVariant === 4 ? 'border-secondary scale-110 shadow-[2px_2px_0_0_#000]' : 'border-zinc-500 hover:scale-105'}`}
                   >
                     <div className="w-1.5 h-1.5 bg-white rounded-full"></div>
                   </button>
@@ -699,21 +702,21 @@ const AlbumCard: React.FC<AlbumCardProps> = ({ track, currentTrack, isPlaying, o
               )}
               {track.id === '45-2' && (
                 <>
-                  {/* Variant 1: Black (Standard Vocal) */}
                   <button 
                     type="button"
                     onClick={() => setSelectedVariant(1)}
                     title="Standard Vocal Label"
-                    className={`w-5.5 h-5.5 rounded-full bg-black border-2 transition-all cursor-pointer ${selectedVariant === 1 ? 'border-secondary scale-110 shadow-[2px_2px_0_0_#000]' : 'border-zinc-500 hover:scale-105'}`}
+                    aria-label="Standard Vocal Label"
+                    className={`w-6 h-6 rounded-full bg-black border-2 transition-transform cursor-pointer ${selectedVariant === 1 ? 'border-secondary scale-110 shadow-[2px_2px_0_0_#000]' : 'border-zinc-500 hover:scale-105'}`}
                   />
-                  {/* Variant 2: Black (Spiral Logo) */}
                   <button 
                     type="button"
                     onClick={() => setSelectedVariant(2)}
                     title="Remedy Spiral Label"
-                    className={`w-5.5 h-5.5 rounded-full bg-black border-2 transition-all flex items-center justify-center cursor-pointer ${selectedVariant === 2 ? 'border-secondary scale-110 shadow-[2px_2px_0_0_#000]' : 'border-zinc-500 hover:scale-105'}`}
+                    aria-label="Remedy Spiral Label"
+                    className={`w-6 h-6 rounded-full bg-black border-2 transition-transform flex items-center justify-center cursor-pointer ${selectedVariant === 2 ? 'border-secondary scale-110 shadow-[2px_2px_0_0_#000]' : 'border-zinc-500 hover:scale-105'}`}
                   >
-                    <div className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
+                    <div className="w-1.5 h-1.5 rounded-full bg-white" />
                   </button>
                 </>
               )}
@@ -723,17 +726,18 @@ const AlbumCard: React.FC<AlbumCardProps> = ({ track, currentTrack, isPlaying, o
         
         {/* TRACKLIST ACCORDION */}
         {track.tracks && (
-          <div className="mt-2 flex flex-col gap-1 border-t border-black/10 pt-2">
+          <div className="mt-2 flex flex-col gap-1 border-t border-black/15 pt-2">
             <button
               type="button"
               onClick={() => setShowTracklist(!showTracklist)}
-              className="w-full py-1.5 px-3 bg-black hover:bg-zinc-800 text-white border-2 border-black font-mono font-bold text-[9px] uppercase tracking-wider flex items-center justify-between transition-all select-none cursor-pointer"
+              aria-expanded={showTracklist}
+              className="w-full py-1.5 px-3 bg-black hover:bg-zinc-800 text-white border-2 border-black font-mono font-bold text-[10px] flex items-center justify-between select-none cursor-pointer"
             >
-              <span>{showTracklist ? 'Ocultar Tracklist ▲' : 'Ver Tracklist ▼'}</span>
-              <span>[{track.tracks.length} TEMAS]</span>
+              <span>{showTracklist ? 'Ocultar tracklist' : 'Ver tracklist'}</span>
+              <span>{track.tracks.length} temas</span>
             </button>
             {showTracklist && (
-              <div className="mt-1.5 max-h-32 overflow-y-auto border-2 border-black bg-zinc-950 text-white p-2 font-mono text-[9px] flex flex-col gap-1 select-text scrollbar-thin scrollbar-thumb-zinc-700 scrollbar-track-zinc-900">
+              <div className="mt-1.5 max-h-32 overflow-y-auto border-2 border-black bg-zinc-950 text-white p-2 font-mono text-[10px] flex flex-col gap-1 select-text">
                 {track.tracks.map((t, idx) => (
                   <div key={idx} className="flex gap-1.5 items-start py-0.5 border-b border-zinc-800 last:border-0">
                     <span className="text-[#FF0055] font-bold">{idx + 1}.</span>
@@ -753,33 +757,34 @@ const AlbumCard: React.FC<AlbumCardProps> = ({ track, currentTrack, isPlaying, o
             href={track.spotifyUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="w-full py-2 px-4 bg-[#1DB954] hover:bg-[#1ed760] text-black font-black border-3 border-black font-mono text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-[4px_4px_0px_0px_#000] active:translate-x-1 active:translate-y-1 active:shadow-none transition-all text-center select-none cursor-pointer"
+            className="w-full py-2 px-4 bg-[#1DB954] hover:bg-[#1ed760] text-black font-black border-3 border-black font-mono text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-[4px_4px_0px_0px_#000] active:translate-x-1 active:translate-y-1 active:shadow-none transition-transform text-center select-none cursor-pointer"
           >
             <svg className="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24">
               <path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.498 17.306c-.215.352-.676.463-1.028.248-2.817-1.722-6.363-2.111-10.541-1.157-.402.092-.801-.16-.893-.562-.092-.403.16-.802.562-.894 4.571-1.044 8.487-.599 11.652 1.337.352.215.463.676.248 1.028zm1.468-3.262c-.27.441-.849.58-1.29.31-3.225-1.982-8.14-2.557-11.954-1.399-.499.151-1.03-.134-1.181-.633-.151-.499.134-1.03.633-1.181 4.364-1.324 9.787-.68 13.482 1.591.441.27.58.849.31 1.29zm.126-3.41c-3.868-2.297-10.248-2.509-13.942-1.387-.593.18-1.222-.162-1.402-.755-.18-.593.162-1.222.755-1.402 4.244-1.288 11.285-1.038 15.726 1.598.533.316.708 1.011.392 1.544-.316.533-1.011.708-1.544.392z"/>
             </svg>
-            Listen on Spotify
+            Escuchar en Spotify
           </a>
         ) : track.bandcampUrl && (
           <a
             href={track.bandcampUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="w-full py-2 px-4 bg-[#1da0c3] hover:bg-[#1688a6] text-white border-3 border-black font-mono font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 shadow-[4px_4px_0px_0px_#000] active:translate-x-1 active:translate-y-1 active:shadow-none transition-all text-center select-none"
+            className="w-full py-2 px-4 bg-[#1da0c3] hover:bg-[#1688a6] text-white border-3 border-black font-mono font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 shadow-[4px_4px_0px_0px_#000] active:translate-x-1 active:translate-y-1 active:shadow-none transition-transform text-center select-none"
           >
-            Listen on Bandcamp
+            Escuchar en Bandcamp
           </a>
         )}
 
         <button
+          type="button"
           onClick={handleBuyClick}
-          className="w-full py-2 px-4 bg-[#FFC439] text-black border-3 border-black font-mono font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 shadow-[4px_4px_0px_0px_#000] active:translate-x-1 active:translate-y-1 active:shadow-none transition-all cursor-pointer"
+          className="w-full py-2 px-4 bg-[#FFC439] text-black border-3 border-black font-mono font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 shadow-[4px_4px_0px_0px_#000] active:translate-x-1 active:translate-y-1 active:shadow-none transition-transform cursor-pointer"
         >
-          <CreditCard className="w-4.5 h-4.5 stroke-[2.5]" />
-          Buy with PayPal
+          <CreditCard className="w-4 h-4 stroke-[2.5]" />
+          Comprar con PayPal
         </button>
       </div>
-    </div>
+    </article>
   );
 };
 
@@ -837,88 +842,141 @@ export const Catalog = ({ currentTrack, isPlaying, onPlayTrack, onBuyTrack }: Ca
 
   const sections = [activeFilter];
 
+  const updateSearch = (value: string) => {
+    const param = mapFilterToParam(activeFilter);
+    if (value.trim()) {
+      navigate(`/catalogo/${param}?search=${encodeURIComponent(value)}`, { replace: true });
+    } else {
+      navigate(`/catalogo/${param}`, { replace: true });
+    }
+  };
+
   return (
-    <div className="w-full min-h-screen bg-[#0a0a0a] text-white p-6 md:p-12 relative overflow-hidden font-sans pb-32">
-      
-      {/* TITLE */}
-      <div className="flex flex-col items-center mb-10 text-center select-none z-10 relative">
-        <h1 className="font-heading text-5xl sm:text-7xl md:text-8xl text-stroke-primary-2 text-fill-transparent tracking-widest leading-none">
-          REMEDY CATALOG
-        </h1>
-        <p className="font-mono text-xs sm:text-sm text-zinc-400 mt-4 tracking-widest uppercase">
-          // Digitalized independent record store interface //
-        </p>
-      </div>
-
-      {/* FILTER TABS */}
-      <div className="flex flex-wrap gap-4 justify-center mb-12 z-10 relative">
-        {filters.map((f) => {
-          const isActive = activeFilter === f;
-          return (
-            <button
-              key={f}
-              onClick={() => {
-                const queryParam = searchQuery ? `?search=${encodeURIComponent(searchQuery)}` : '';
-                navigate(`/catalogo/${mapFilterToParam(f)}${queryParam}`);
-              }}
-              className={`px-6 py-3 border-4 border-black font-bold text-sm md:text-base transition-all select-none ${
-                isActive
-                  ? 'bg-[#FFDE00] text-black -translate-y-1 shadow-[6px_6px_0px_0px_#000]'
-                  : 'bg-[#151515] text-zinc-400 hover:bg-[#202020] hover:text-white border-zinc-900 shadow-none'
-              }`}
-            >
-              [ {f.toUpperCase()} ]
-            </button>
-          );
-        })}
-      </div>
-
-      {/* SECTIONS */}
-      <div className="flex flex-col gap-16 z-10 relative max-w-7xl mx-auto">
-        {filteredTracks.length === 0 ? (
-          <div className="w-full max-w-md mx-auto brutalist-border p-8 bg-zinc-950 text-center mt-8">
-            <h3 className="font-heading text-2xl text-[#FFDE00] uppercase mb-2">Sin Resultados</h3>
-            <p className="font-mono text-xs text-zinc-400">
-              No hemos encontrado ningún disco que coincida con tu búsqueda: &quot;{searchQuery}&quot;
+    <main className="w-full min-h-screen bg-[#0a0a0a] text-white py-10 md:py-16 relative overflow-x-clip font-sans pb-32">
+      <div className="max-w-[1440px] mx-auto px-4 md:px-8">
+        {/* EDITORIAL CATALOG HEADER */}
+        <header className="border-b-2 border-zinc-800 pb-8 mb-8 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <div className="min-w-0">
+            <h1 className="font-heading text-6xl sm:text-7xl md:text-8xl text-white uppercase tracking-tight leading-[0.88] break-words min-w-0">
+              Catálogo
+            </h1>
+            <p className="font-sans text-base text-zinc-300 mt-4 max-w-xl leading-relaxed border-l-4 border-[#FFDE00] pl-4">
+              Ediciones físicas en vinilo, casete y beats de Remedy Music VLC. Envío certificado por Correos.
             </p>
           </div>
-        ) : (
-          sections.map((section) => {
-            const sectionTracks = filteredTracks.filter(t => getSubfamily(t) === section);
-            if (sectionTracks.length === 0) return null;
 
-            return (
-              <div key={section} className="flex flex-col gap-6">
-                {/* Section Heading */}
-                <div className="border-b-4 border-zinc-800 pb-2 flex items-center justify-between">
-                  <h2 className="font-heading text-3xl md:text-5xl tracking-widest text-[#00F0FF] uppercase">
-                    // {section}
-                  </h2>
-                  <span className="font-mono text-xs text-zinc-500 uppercase tracking-widest">
-                    {sectionTracks.length} items
-                  </span>
-                </div>
+          <Link
+            to="/shipping"
+            className="inline-flex items-center gap-2 px-4 py-2.5 bg-zinc-900 border-2 border-zinc-700 hover:border-[#00F0FF] hover:text-[#00F0FF] font-mono text-xs font-bold uppercase transition-transform hover:-translate-y-0.5 self-start lg:self-auto shrink-0"
+          >
+            <Truck className="w-4 h-4" />
+            Tarifas de envío
+          </Link>
+        </header>
 
-                {/* Tracks Grid */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
-                  {sectionTracks.map((track) => (
-                    <AlbumCard
-                      key={track.id}
-                      track={track}
-                      currentTrack={currentTrack}
-                      isPlaying={isPlaying}
-                      onPlayTrack={onPlayTrack}
-                      onBuyTrack={onBuyTrack}
-                    />
-                  ))}
-                </div>
+        {/* FILTER TABS & INLINE SEARCH */}
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-10">
+          <nav aria-label="Formatos del catálogo" className="flex flex-wrap gap-3">
+            {filters.map((f) => {
+              const isActive = activeFilter === f;
+              return (
+                <button
+                  key={f}
+                  type="button"
+                  onClick={() => {
+                    const queryParam = searchQuery ? `?search=${encodeURIComponent(searchQuery)}` : '';
+                    navigate(`/catalogo/${mapFilterToParam(f)}${queryParam}`);
+                  }}
+                  aria-current={isActive ? 'page' : undefined}
+                  className={`px-5 py-2.5 border-2 font-mono font-bold text-xs md:text-sm uppercase transition-transform select-none cursor-pointer ${
+                    isActive
+                      ? 'bg-[#FFDE00] text-black border-black -translate-y-0.5 shadow-[4px_4px_0px_0px_#00F0FF]'
+                      : 'bg-[#151515] text-zinc-300 border-zinc-800 hover:border-zinc-500 hover:text-white'
+                  }`}
+                >
+                  {f}
+                </button>
+              );
+            })}
+          </nav>
 
-              </div>
-            );
-          })
-        )}
+          <div className="relative w-full lg:w-72 shrink-0">
+            <Search className="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => updateSearch(e.target.value)}
+              placeholder="Buscar artista, disco o tema..."
+              aria-label="Buscar en el catálogo"
+              className="w-full pl-9 pr-9 py-2.5 bg-zinc-950 border-2 border-zinc-800 focus:border-[#00F0FF] text-white font-mono text-xs placeholder:text-zinc-500 focus:outline-none"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => updateSearch('')}
+                aria-label="Limpiar búsqueda"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* SECTIONS */}
+        <div className="flex flex-col gap-12">
+          {filteredTracks.length === 0 ? (
+            <div className="w-full max-w-md mx-auto brutalist-border p-8 bg-zinc-950 text-center mt-8">
+              <h2 className="font-heading text-3xl text-[#FFDE00] uppercase mb-2">Sin resultados</h2>
+              <p className="font-mono text-xs text-zinc-400 mb-5">
+                No hemos encontrado ningún disco en {activeFilter} que coincida con &quot;{searchQuery}&quot;.
+              </p>
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => updateSearch('')}
+                  className="px-5 py-2 bg-[#FFDE00] text-black border-2 border-black font-mono text-xs font-bold uppercase cursor-pointer"
+                >
+                  Ver todo en {activeFilter}
+                </button>
+              )}
+            </div>
+          ) : (
+            sections.map((section) => {
+              const sectionTracks = filteredTracks.filter(t => getSubfamily(t) === section);
+              if (sectionTracks.length === 0) return null;
+
+              return (
+                <section key={section} className="flex flex-col gap-6">
+                  {/* Section Heading */}
+                  <div className="border-b-2 border-zinc-800 pb-3 flex items-baseline justify-between gap-4">
+                    <h2 className="font-heading text-3xl md:text-5xl tracking-tight text-[#00F0FF] uppercase">
+                      {section}
+                    </h2>
+                    <span className="font-mono text-xs text-zinc-400">
+                      {sectionTracks.length} {sectionTracks.length === 1 ? 'referencia' : 'referencias'}
+                    </span>
+                  </div>
+
+                  {/* Tracks Grid */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+                    {sectionTracks.map((track) => (
+                      <AlbumCard
+                        key={track.id}
+                        track={track}
+                        currentTrack={currentTrack}
+                        isPlaying={isPlaying}
+                        onPlayTrack={onPlayTrack}
+                        onBuyTrack={onBuyTrack}
+                      />
+                    ))}
+                  </div>
+                </section>
+              );
+            })
+          )}
+        </div>
       </div>
-
-    </div>
+    </main>
   );
 };
