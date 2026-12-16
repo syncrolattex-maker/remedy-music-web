@@ -52,21 +52,82 @@ export const Shipping = () => {
               <div className="p-3 bg-[#FF0055] border-3 border-white shadow-[4px_4px_0_0_#fff] text-white">
                 <Truck className="w-6 h-6 stroke-[2.5]" />
               </div>
-              <h2 className="font-heading text-3xl uppercase tracking-wide">Tarifas</h2>
+              <h2 className="font-heading text-3xl uppercase tracking-wide">Tarifas Oficiales</h2>
             </div>
             
             <div className="font-mono text-sm leading-relaxed flex flex-col gap-4 mt-2">
               <p className="text-zinc-300">
-                El coste del envío está <strong>por confirmar</strong> según las tarifas oficiales vigentes de Correos en el momento del envío (basado en peso y formato del disco):
+                Los gastos de envío se calculan automáticamente en el checkout según el <strong>formato</strong>, el <strong>destino</strong> y la <strong>cantidad de discos</strong>.
               </p>
               
               <div className="bg-zinc-900 border border-zinc-700 p-4 flex flex-col gap-2 rounded">
-                <span className="font-bold text-[#FFDE00] uppercase tracking-wider text-xs">Tarifa a Confirmar:</span>
+                <span className="font-bold text-[#FFDE00] uppercase tracking-wider text-xs">Nota sobre formatos:</span>
                 <p className="text-zinc-400 text-xs">
-                  Tras realizar tu pedido, nos pondremos en contacto contigo por email o móvil para acordar la tarifa de envío definitiva antes de proceder con el envío postal.
+                  Los <strong>cassettes</strong> y los <strong>centradores</strong> tienen exactamente la misma tarifa de envío que los <strong>Singles 7”</strong>.
                 </p>
               </div>
             </div>
+          </div>
+        </div>
+
+        {/* SHIPPING RATES TABLE */}
+        <div className="brutalist-border bg-white p-6 md:p-8 mb-12">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-black pb-3 mb-6">
+            <h2 className="font-heading text-3xl uppercase tracking-wide">Tabla de Gastos de Envío</h2>
+            <span className="font-mono text-xs bg-[#FFDE00] border-2 border-black px-2 py-0.5 font-bold uppercase">
+              EUR (€)
+            </span>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-left font-mono text-xs md:text-sm border-collapse">
+              <thead>
+                <tr className="bg-black text-white uppercase">
+                  <th className="p-3 border-2 border-black">Formato</th>
+                  <th className="p-3 border-2 border-black">Destino</th>
+                  <th className="p-3 border-2 border-black">Primer disco</th>
+                  <th className="p-3 border-2 border-black">Cada disco adicional</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr className="bg-white">
+                  <td className="p-3 border-2 border-black font-bold">LP 12”</td>
+                  <td className="p-3 border-2 border-black">España</td>
+                  <td className="p-3 border-2 border-black font-bold">8,50 €</td>
+                  <td className="p-3 border-2 border-black text-[#FF0055] font-bold">+3,50 €</td>
+                </tr>
+                <tr className="bg-zinc-50">
+                  <td className="p-3 border-2 border-black font-bold">LP 12”</td>
+                  <td className="p-3 border-2 border-black">Europa</td>
+                  <td className="p-3 border-2 border-black font-bold">14,00 €</td>
+                  <td className="p-3 border-2 border-black text-[#FF0055] font-bold">+8,00 €</td>
+                </tr>
+                <tr className="bg-white">
+                  <td className="p-3 border-2 border-black font-bold">LP 12”</td>
+                  <td className="p-3 border-2 border-black">Resto del mundo</td>
+                  <td className="p-3 border-2 border-black font-bold">29,00 €</td>
+                  <td className="p-3 border-2 border-black text-[#FF0055] font-bold">+9,00 €</td>
+                </tr>
+                <tr className="bg-zinc-50 border-t-4 border-black">
+                  <td className="p-3 border-2 border-black font-bold">Single 7” <span className="text-[10px] font-normal text-zinc-600 block">Cassettes / Centradores</span></td>
+                  <td className="p-3 border-2 border-black">España</td>
+                  <td className="p-3 border-2 border-black font-bold">6,00 €</td>
+                  <td className="p-3 border-2 border-black text-[#FF0055] font-bold">+2,50 €</td>
+                </tr>
+                <tr className="bg-white">
+                  <td className="p-3 border-2 border-black font-bold">Single 7” <span className="text-[10px] font-normal text-zinc-600 block">Cassettes / Centradores</span></td>
+                  <td className="p-3 border-2 border-black">Europa</td>
+                  <td className="p-3 border-2 border-black font-bold">16,00 €</td>
+                  <td className="p-3 border-2 border-black text-[#FF0055] font-bold">+4,50 €</td>
+                </tr>
+                <tr className="bg-zinc-50">
+                  <td className="p-3 border-2 border-black font-bold">Single 7” <span className="text-[10px] font-normal text-zinc-600 block">Cassettes / Centradores</span></td>
+                  <td className="p-3 border-2 border-black">Resto del mundo</td>
+                  <td className="p-3 border-2 border-black font-bold">18,00 €</td>
+                  <td className="p-3 border-2 border-black text-[#FF0055] font-bold">+6,50 €</td>
+                </tr>
+              </tbody>
+            </table>
           </div>
         </div>
 

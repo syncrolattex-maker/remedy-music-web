@@ -8,6 +8,14 @@ import { useLocation } from 'react-router-dom';
 import { MapPin, Truck, Phone, Mail, User, CheckCircle, CreditCard, ArrowLeft } from 'lucide-react';
 import { Track } from '../App';
 import { saveOrder } from '../lib/supabase';
+import {
+  calculateShipping,
+  getShippingFormatForTrack,
+  inferShippingZoneFromCountry,
+  SHIPPING_FORMAT_LABELS,
+  SHIPPING_ZONE_LABELS,
+  ShippingZone,
+} from '../lib/shipping';
 
 interface CheckoutProps {
   checkoutItem: { track: Track; edition: string } | null;
@@ -42,6 +50,8 @@ export const Checkout: React.FC<CheckoutProps> = ({ checkoutItem, onClearCheckou
   const [city, setCity] = useState('');
   const [homePostalCode, setHomePostalCode] = useState('');
   const [country, setCountry] = useState('España');
+  const [shippingZone, setShippingZone] = useState<ShippingZone>('es');
+  const [quantity, setQuantity] = useState<number>(1);
 
   // PayPal Payment details
   const [transactionId, setTransactionId] = useState('');
@@ -172,6 +182,8 @@ export const Checkout: React.FC<CheckoutProps> = ({ checkoutItem, onClearCheckou
         const storedCity = sessionStorage.getItem('remedy_checkout_city');
         const storedPostalCode = sessionStorage.getItem('remedy_checkout_postal_code');
         const storedCountry = sessionStorage.getItem('remedy_checkout_country');
+        const storedZone = (sessionStorage.getItem('remedy_checkout_zone') as ShippingZone) || 'es';
+        const storedQty = Math.max(1, parseInt(sessionStorage.getItem('remedy_checkout_quantity') || '1', 10) || 1);
         
         if (storedItem) {
           const parsedItem = JSON.parse(storedItem);
@@ -183,6 +195,12 @@ export const Checkout: React.FC<CheckoutProps> = ({ checkoutItem, onClearCheckou
           if (storedCity) setCity(storedCity);
           if (storedPostalCode) setHomePostalCode(storedPostalCode);
           if (storedCountry) setCountry(storedCountry);
+          setShippingZone(storedZone);
+          setQuantity(storedQty);
+
+          const itemFormat = getShippingFormatForTrack(parsedItem.track);
+          const recoveredShipping = calculateShipping(itemFormat, storedZone, storedQty);
+          const recoveredTotal = Number((parsedItem.track.price * storedQty + recoveredShipping).toFixed(2));
           
           const txVal = params.get('tx') || `PAYID-PP-${Math.random().toString(36).substring(2, 9).toUpperCase()}`;
           setTransactionId(txVal);
@@ -193,7 +211,7 @@ export const Checkout: React.FC<CheckoutProps> = ({ checkoutItem, onClearCheckou
           if (!sessionStorage.getItem(emailsSentKey)) {
             sessionStorage.setItem(emailsSentKey, 'true');
             sendEmails(
-              `${parsedItem.track.title} (${parsedItem.edition})`,
+              `${storedQty}x ${parsedItem.track.title} (${parsedItem.edition}) + Envío ${SHIPPING_ZONE_LABELS[storedZone]}`,
               storedName || '',
               storedEmail || '',
               storedPhone || '',
@@ -201,7 +219,7 @@ export const Checkout: React.FC<CheckoutProps> = ({ checkoutItem, onClearCheckou
               storedCity || '',
               storedPostalCode || '',
               storedCountry || '',
-              parsedItem.track.price,
+              recoveredTotal,
               txVal
             );
 
@@ -215,9 +233,9 @@ export const Checkout: React.FC<CheckoutProps> = ({ checkoutItem, onClearCheckou
               storedCity || '',
               storedPostalCode || '',
               storedCountry || '',
-              parsedItem.track.title,
-              parsedItem.edition,
-              parsedItem.track.price
+              `${storedQty}x ${parsedItem.track.title}`,
+              `${parsedItem.edition} (Envío: ${recoveredShipping.toFixed(2)}€)`,
+              recoveredTotal
             );
           }
           
@@ -236,10 +254,10 @@ export const Checkout: React.FC<CheckoutProps> = ({ checkoutItem, onClearCheckou
               shipping_city: storedCity || '',
               shipping_postal_code: storedPostalCode || '',
               shipping_country: storedCountry || 'España',
-              item_title: parsedItem.track.title,
+              item_title: storedQty > 1 ? `${storedQty}x ${parsedItem.track.title}` : parsedItem.track.title,
               item_format: parsedItem.track.format,
-              item_edition: parsedItem.edition || 'Standard',
-              item_price: parsedItem.track.price,
+              item_edition: `${parsedItem.edition || 'Standard'} | Envío ${SHIPPING_ZONE_LABELS[storedZone]} (${recoveredShipping.toFixed(2)}€)`,
+              item_price: recoveredTotal,
               status: 'Pagado'
             });
             sessionStorage.setItem('remedy_order_saved_db', 'true');
@@ -257,6 +275,8 @@ export const Checkout: React.FC<CheckoutProps> = ({ checkoutItem, onClearCheckou
         const storedCity = sessionStorage.getItem('remedy_checkout_city');
         const storedPostalCode = sessionStorage.getItem('remedy_checkout_postal_code');
         const storedCountry = sessionStorage.getItem('remedy_checkout_country');
+        const storedZone = (sessionStorage.getItem('remedy_checkout_zone') as ShippingZone) || 'es';
+        const storedQty = Math.max(1, parseInt(sessionStorage.getItem('remedy_checkout_quantity') || '1', 10) || 1);
         
         if (storedName) setName(storedName);
         if (storedEmail) setEmail(storedEmail);
@@ -265,6 +285,8 @@ export const Checkout: React.FC<CheckoutProps> = ({ checkoutItem, onClearCheckou
         if (storedCity) setCity(storedCity);
         if (storedPostalCode) setHomePostalCode(storedPostalCode);
         if (storedCountry) setCountry(storedCountry);
+        setShippingZone(storedZone);
+        setQuantity(storedQty);
         
         setStep(2);
         alert('Pago cancelado en PayPal. Puedes intentarlo de nuevo.');
@@ -280,6 +302,12 @@ export const Checkout: React.FC<CheckoutProps> = ({ checkoutItem, onClearCheckou
     return address.trim() !== '' && city.trim() !== '' && homePostalCode.trim() !== '';
   };
 
+  // Derived pricing with shipping
+  const shippingFormat = localCheckoutItem ? getShippingFormatForTrack(localCheckoutItem.track) : 'single';
+  const subtotal = localCheckoutItem ? Number((localCheckoutItem.track.price * quantity).toFixed(2)) : 0;
+  const shippingCost = localCheckoutItem ? calculateShipping(shippingFormat, shippingZone, quantity) : 0;
+  const totalAmount = Number((subtotal + shippingCost).toFixed(2));
+
   // Redirect to PayPal Traditional Standard Checkout
   const handlePayClick = () => {
     if (!localCheckoutItem) return;
@@ -293,10 +321,12 @@ export const Checkout: React.FC<CheckoutProps> = ({ checkoutItem, onClearCheckou
     sessionStorage.setItem('remedy_checkout_city', city);
     sessionStorage.setItem('remedy_checkout_postal_code', homePostalCode);
     sessionStorage.setItem('remedy_checkout_country', country);
+    sessionStorage.setItem('remedy_checkout_zone', shippingZone);
+    sessionStorage.setItem('remedy_checkout_quantity', String(quantity));
     
     const businessEmail = 'remedymusicvlc@gmail.com';
-    const itemName = `${localCheckoutItem.track.title} (${localCheckoutItem.edition}) - Remedy Music`;
-    const amount = localCheckoutItem.track.price.toFixed(2);
+    const itemName = `${quantity}x ${localCheckoutItem.track.title} (${localCheckoutItem.edition}) + Envío ${SHIPPING_ZONE_LABELS[shippingZone]} - Remedy Music`;
+    const amount = totalAmount.toFixed(2);
     
     // Return URLs
     const returnUrl = `${window.location.origin}/checkout?success=true`;
@@ -316,7 +346,7 @@ export const Checkout: React.FC<CheckoutProps> = ({ checkoutItem, onClearCheckou
       `&address1=${encodeURIComponent(address)}` +
       `&city=${encodeURIComponent(city)}` +
       `&zip=${encodeURIComponent(homePostalCode)}` +
-      `&country=ES` +
+      (shippingZone === 'es' ? `&country=ES` : '') +
       `&lc=ES`;
       
     window.location.href = paypalUrl;
@@ -437,7 +467,7 @@ export const Checkout: React.FC<CheckoutProps> = ({ checkoutItem, onClearCheckou
                 {/* HOME SHIPPING METHOD */}
                 <div className="flex flex-col gap-4 border-2 border-zinc-200 p-4 bg-zinc-50 mt-4">
                   <div className="bg-[#FFF9E6] border-2 border-black p-3 text-black font-mono text-[10px] uppercase leading-relaxed mb-1 shadow-[2px_2px_0_0_#000]">
-                    <strong>Nota de envío (Correos.es):</strong> El envío se tramitará manualmente a través de <strong>Correos España (Correos.es)</strong>. Las tarifas definitivas de envío están pendientes de confirmar y se acordarán contigo por email o teléfono tras la compra.
+                    <strong>Envío certificado (Correos.es):</strong> El envío se calcula automáticamente según el formato (<strong>{SHIPPING_FORMAT_LABELS[shippingFormat]}</strong>), la zona de destino y la cantidad de discos.
                   </div>
                   <span className="font-mono text-[10px] text-zinc-600 uppercase font-bold tracking-wider">// Dirección de envío postal:</span>
                     
@@ -474,15 +504,33 @@ export const Checkout: React.FC<CheckoutProps> = ({ checkoutItem, onClearCheckou
                           />
                         </div>
                       </div>
-                      <div className="flex flex-col gap-1">
-                        <label className="font-mono text-[9px] uppercase tracking-wide text-zinc-700 font-bold">País *</label>
-                        <input 
-                          type="text"
-                          value={country}
-                          onChange={(e) => setCountry(e.target.value)}
-                          placeholder="España"
-                          className="w-full px-3 py-2 border-2 border-black font-mono text-xs bg-white focus:outline-none"
-                        />
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div className="flex flex-col gap-1">
+                          <label className="font-mono text-[9px] uppercase tracking-wide text-zinc-700 font-bold">País *</label>
+                          <input 
+                            type="text"
+                            value={country}
+                            onChange={(e) => {
+                              const nextCountry = e.target.value;
+                              setCountry(nextCountry);
+                              setShippingZone(inferShippingZoneFromCountry(nextCountry));
+                            }}
+                            placeholder="España"
+                            className="w-full px-3 py-2 border-2 border-black font-mono text-xs bg-white focus:outline-none"
+                          />
+                        </div>
+                        <div className="flex flex-col gap-1">
+                          <label className="font-mono text-[9px] uppercase tracking-wide text-zinc-700 font-bold">Zona de Envío (Tarifa) *</label>
+                          <select
+                            value={shippingZone}
+                            onChange={(e) => setShippingZone(e.target.value as ShippingZone)}
+                            className="w-full px-3 py-2 border-2 border-black font-mono text-xs bg-white focus:outline-none cursor-pointer"
+                          >
+                            <option value="es">España ({calculateShipping(shippingFormat, 'es', quantity).toFixed(2)} €)</option>
+                            <option value="eu">Europa ({calculateShipping(shippingFormat, 'eu', quantity).toFixed(2)} €)</option>
+                            <option value="world">Resto del mundo ({calculateShipping(shippingFormat, 'world', quantity).toFixed(2)} €)</option>
+                          </select>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -532,13 +580,14 @@ export const Checkout: React.FC<CheckoutProps> = ({ checkoutItem, onClearCheckou
                 </div>
 
                 <div className="flex flex-col items-center gap-4 py-8 bg-zinc-50 border border-zinc-200 rounded">
-                  <span className="font-mono text-[10px] text-zinc-600 uppercase font-bold tracking-wider mb-4">// Autorización de Transacción:</span>
+                  <span className="font-mono text-[10px] text-zinc-600 uppercase font-bold tracking-wider mb-1">// Autorización de Transacción:</span>
+                  <span className="font-heading text-3xl text-black mb-2">Total: {totalAmount.toFixed(2)} EUR</span>
                   
                   <button
                     onClick={handlePayClick}
                     className="group py-4 px-10 bg-[#FFDE00] border-4 border-black font-mono font-black text-sm uppercase tracking-widest flex items-center gap-3 shadow-[6px_6px_0_0_#000] hover:translate-x-1 hover:translate-y-1 hover:shadow-[2px_2px_0_0_#000] active:translate-x-2 active:translate-y-2 active:shadow-none transition-all cursor-pointer text-black"
                   >
-                    PAGAR CON PAYPAL
+                    PAGAR {totalAmount.toFixed(2)} € CON PAYPAL
                   </button>
                   <span className="font-mono text-[9px] text-zinc-400 mt-2 uppercase tracking-wide">// Serás redirigido a la pasarela oficial de PayPal</span>
                 </div>
@@ -576,25 +625,26 @@ export const Checkout: React.FC<CheckoutProps> = ({ checkoutItem, onClearCheckou
 
                   <div className="flex flex-col gap-1 pb-2 border-b border-zinc-200">
                     <span className="font-bold text-[#FF0055]">DETALLE DE COMPRA:</span>
-                    <span>1x {localCheckoutItem.track.title} ({localCheckoutItem.edition})</span>
+                    <span>{quantity}x {localCheckoutItem.track.title} ({localCheckoutItem.edition})</span>
                     <span><strong>Artista:</strong> {localCheckoutItem.track.artist}</span>
+                    <span><strong>Subtotal:</strong> {subtotal.toFixed(2)} EUR</span>
                   </div>
 
                   <div className="flex flex-col gap-1.5 pb-2 border-b border-zinc-200">
                     <span className="font-bold text-secondary">ENVÍO DOMICILIO (CORREOS.ES):</span>
-                    <span>Tarifa de envío: Pendiente de confirmar</span>
+                    <span>Envío ({SHIPPING_ZONE_LABELS[shippingZone]}): {shippingCost.toFixed(2)} EUR</span>
                     <span>{address}</span>
                     <span>{homePostalCode} {city}, {country}</span>
                   </div>
 
                   <div className="flex justify-between font-bold text-sm pt-2">
                     <span>PAGO AUTORIZADO:</span>
-                    <span>{localCheckoutItem.track.price.toFixed(2)} EUR</span>
+                    <span>{totalAmount.toFixed(2)} EUR</span>
                   </div>
                 </div>
 
                 <p className="font-mono text-[10px] text-zinc-500 max-w-sm">
-                  Correos España (Correos.es) gestionará el envío. Nos pondremos en contacto contigo por email o teléfono para coordinar la tarifa final de envío y te facilitaremos el código de seguimiento postal en cuanto el paquete se entregue en la oficina de Correos.
+                  Correos España (Correos.es) gestionará el envío. Te facilitaremos el código de seguimiento postal por email o teléfono en cuanto el paquete se entregue en la oficina de Correos.
                 </p>
 
                 <button
@@ -642,18 +692,46 @@ export const Checkout: React.FC<CheckoutProps> = ({ checkoutItem, onClearCheckou
                   </div>
                 </div>
 
-                <div className="border-t-2 border-black pt-3 mt-2 flex flex-col gap-1.5 font-mono text-xs">
-                  <div className="flex justify-between">
-                    <span className="text-zinc-600">Subtotal:</span>
-                    <span>{localCheckoutItem.track.price.toFixed(2)} EUR</span>
+                {/* QUANTITY SELECTOR */}
+                <div className="flex items-center justify-between border-t border-zinc-200 pt-3 mt-1 font-mono text-xs">
+                  <span className="font-bold uppercase text-zinc-700">Cantidad:</span>
+                  <div className="flex items-center border-2 border-black bg-zinc-50">
+                    <button
+                      type="button"
+                      onClick={() => setQuantity(q => Math.max(1, q - 1))}
+                      className="px-2.5 py-1 font-bold hover:bg-black hover:text-white transition-colors cursor-pointer"
+                      aria-label="Reducir cantidad"
+                    >
+                      -
+                    </button>
+                    <span className="px-3 py-1 font-bold border-x-2 border-black bg-white min-w-[2rem] text-center">
+                      {quantity}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setQuantity(q => q + 1)}
+                      className="px-2.5 py-1 font-bold hover:bg-black hover:text-white transition-colors cursor-pointer"
+                      aria-label="Aumentar cantidad"
+                    >
+                      +
+                    </button>
                   </div>
+                </div>
+
+                <div className="border-t-2 border-black pt-3 mt-1 flex flex-col gap-1.5 font-mono text-xs">
                   <div className="flex justify-between">
-                    <span className="text-zinc-600">Envío (Correos.es):</span>
-                    <span className="text-[#FF0055] font-bold uppercase tracking-wider">A confirmar</span>
+                    <span className="text-zinc-600">Subtotal ({quantity}x):</span>
+                    <span>{subtotal.toFixed(2)} EUR</span>
+                  </div>
+                  <div className="flex justify-between gap-2">
+                    <span className="text-zinc-600">
+                      Envío ({SHIPPING_FORMAT_LABELS[shippingFormat]} · {SHIPPING_ZONE_LABELS[shippingZone]}):
+                    </span>
+                    <span className="font-bold whitespace-nowrap">{shippingCost.toFixed(2)} EUR</span>
                   </div>
                   <div className="flex justify-between border-t border-zinc-400 pt-2 font-bold text-sm mt-1.5">
-                    <span>Total (Excl. Envío):</span>
-                    <span className="text-[#FF0055]">{localCheckoutItem.track.price.toFixed(2)} EUR</span>
+                    <span>Total:</span>
+                    <span className="text-[#FF0055]">{totalAmount.toFixed(2)} EUR</span>
                   </div>
                 </div>
               </div>
