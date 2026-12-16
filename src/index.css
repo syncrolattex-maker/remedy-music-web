@@ -178,4 +178,40 @@
   animation: spin-slow 4s linear infinite;
 }
 
+/* Hallmark Floor: overflow-x clip, focus-visible, reduced motion */
+html, body {
+  overflow-x: clip;
+}
+
+:focus-visible {
+  outline: 2px solid #00F0FF;
+  outline-offset: 2px;
+}
+
+@keyframes marquee-scroll {
+  from {
+    transform: translateX(0%);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 35s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee,
+  .animate-spin-slow,
+  .animate-float-letter,
+  .animate-cable-1,
+  .animate-cable-2 {
+    animation: none !important;
+  }
+}
+
+
 
