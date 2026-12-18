@@ -215,7 +215,7 @@ export const VinylCatalog3D: React.FC<VinylCatalog3DProps> = ({
     <section
       aria-label="Navegación 3D de vinilos"
       className={`fixed inset-0 z-40 h-[100dvh] w-full bg-[#0a0a0a] flex flex-col overflow-hidden select-none p-2 sm:p-4 gap-1.5 sm:gap-2 ${
-        playingAlbum && !(isMobile && selectedAlbum) ? 'pb-24 md:pb-20' : ''
+        playingAlbum && !selectedAlbum ? 'pb-24 md:pb-20' : ''
       }`}
     >
       {/* Top 3D Controls Bar */}
@@ -412,7 +412,7 @@ export const VinylCatalog3D: React.FC<VinylCatalog3DProps> = ({
       </div>
 
       {/* Subtle interaction hint */}
-      {!playingAlbum && (
+      {!(playingAlbum && !selectedAlbum) && (
         <p className="shrink-0 font-mono text-[10px] sm:text-[11px] text-zinc-500 text-center py-0.5 truncate">
           <span className="sm:hidden">Toca un disco · Arrastra para navegar</span>
           <span className="hidden sm:inline">
@@ -426,7 +426,7 @@ export const VinylCatalog3D: React.FC<VinylCatalog3DProps> = ({
         <DetailPanel
           album={selectedAlbum}
           audioState={audioState}
-          hasBottomPlayer={Boolean(playingAlbum)}
+          hasBottomPlayer={false}
           onClose={handleCloseDetail}
           onPlayTrack={(album, trackIndex) => handlePlayToggle(album, trackIndex)}
           onSeek={(ratio) => audioPreview.seek(ratio)}
@@ -434,13 +434,9 @@ export const VinylCatalog3D: React.FC<VinylCatalog3DProps> = ({
         />
       )}
 
-      {/* Global Remedy-Styled Bottom Player (opens on Play in 3D; hidden on mobile when DetailPanel is open to avoid overlap) */}
-      {playingAlbum && (
-        <div
-          className={`fixed bottom-0 left-0 w-full bg-[#FFDE00] text-black border-t-4 border-black z-50 p-2.5 sm:p-4 md:px-8 flex-col gap-1.5 md:gap-2 font-sans md:flex-row md:items-center md:justify-between shadow-[0_-8px_0_0_#000] ${
-            selectedAlbum ? 'hidden md:flex' : 'flex'
-          }`}
-        >
+      {/* Global Remedy-Styled Bottom Player (only when DetailPanel is closed, avoiding duplicate players) */}
+      {playingAlbum && !selectedAlbum && (
+        <div className="fixed bottom-0 left-0 w-full bg-[#FFDE00] text-black border-t-4 border-black z-50 p-2.5 sm:p-4 md:px-8 flex flex-col gap-1.5 md:gap-2 font-sans md:flex-row md:items-center md:justify-between shadow-[0_-8px_0_0_#000]">
           {/* Left: Spinning Vinyl Spool & Track Meta */}
           <div className="flex items-center gap-3 md:gap-4 min-w-0 md:min-w-[240px]">
             <div
