@@ -1,12 +1,15 @@
-import React, { useState, useEffect } from 'react';
+import React, { Suspense, lazy, useState, useEffect } from 'react';
 import { useParams, useNavigate, useLocation, Link } from 'react-router-dom';
 import { Play, Pause, CreditCard, Search, X, Truck, Box, LayoutGrid } from 'lucide-react';
 import { Track } from '../App';
 import { getBaseShippingPrice, getItemFormatBadge } from '../lib/shipping';
 import { DEFAULT_CATALOG, getCatalogCoverUrl } from '../data/catalog';
 import { fetchMergedCatalog } from '../lib/catalogStore';
-import { VinylCatalog3D } from '../components/VinylCatalog3D/VinylCatalog3D';
 import { trackToVinylAlbum } from '../components/VinylCatalog3D/types';
+
+const VinylCatalog3D = lazy(() =>
+  import('../components/VinylCatalog3D/VinylCatalog3D').then((m) => ({ default: m.VinylCatalog3D }))
+);
 
 interface CatalogProps {
   currentTrack: Track | null;
@@ -667,17 +670,28 @@ export const Catalog = ({ currentTrack, isPlaying, onPlayTrack, onBuyTrack }: Ca
               )}
             </div>
           ) : viewMode === '3d' ? (
-            <VinylCatalog3D
-              albums={filteredTracks.map((t, idx) => trackToVinylAlbum(t, idx))}
-              onPurchase={(album) => onBuyTrack(album.rawTrack, 'Standard')}
-              filters={filters}
-              activeFilter={activeFilter}
-              onSelectFilter={(f) => {
-                const queryParam = searchQuery ? `?search=${encodeURIComponent(searchQuery)}` : '';
-                navigate(`/catalogo/${mapFilterToParam(f)}${queryParam}`);
-              }}
-              onBackHome={() => navigate('/')}
-            />
+            <Suspense
+              fallback={
+                <div className="fixed inset-0 z-40 h-[100dvh] w-full bg-[#0a0a0a] flex flex-col items-center justify-center gap-3">
+                  <div className="w-10 h-10 border-4 border-zinc-800 border-t-[#FFDE00] rounded-full animate-spin" />
+                  <span className="font-mono text-xs uppercase tracking-widest text-zinc-400">
+                    Cargando catálogo 3D...
+                  </span>
+                </div>
+              }
+            >
+              <VinylCatalog3D
+                albums={filteredTracks.map((t, idx) => trackToVinylAlbum(t, idx))}
+                onPurchase={(album) => onBuyTrack(album.rawTrack, 'Standard')}
+                filters={filters}
+                activeFilter={activeFilter}
+                onSelectFilter={(f) => {
+                  const queryParam = searchQuery ? `?search=${encodeURIComponent(searchQuery)}` : '';
+                  navigate(`/catalogo/${mapFilterToParam(f)}${queryParam}`);
+                }}
+                onBackHome={() => navigate('/')}
+              />
+            </Suspense>
           ) : (
             sections.map((section) => {
               const sectionTracks = filteredTracks.filter(t => getSubfamily(t) === section);

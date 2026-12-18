@@ -94,8 +94,6 @@ const GLBCassetteMesh: React.FC<{ onClick: (e: ThreeEvent<MouseEvent>) => void }
   return <primitive object={clonedScene} onClick={onClick} />;
 };
 
-useGLTF.preload('/models/cassette_tape.glb');
-
 export const CassetteCaseAndTape: React.FC<CassetteCaseAndTapeProps> = ({
   album,
   jCardMaterials,
@@ -109,13 +107,16 @@ export const CassetteCaseAndTape: React.FC<CassetteCaseAndTapeProps> = ({
   const reelLeftBackRef = useRef<THREE.Group>(null);
   const reelRightBackRef = useRef<THREE.Group>(null);
 
-  const [labelTex, setLabelTex] = useState<THREE.Texture>(() =>
-    createCassetteHeaderLabelTexture(album, null)
-  );
+  const [labelTex, setLabelTex] = useState<THREE.Texture | null>(null);
   const [photoTapeTex, setPhotoTapeTex] = useState<THREE.Texture | null>(null);
 
-  // Load album cover so the cassette's own sticker matches its J-card cover
+  // Only generate procedural GLB header sticker when no real cassette photo exists
   useEffect(() => {
+    if (album.recordImageUrl) {
+      setLabelTex(null);
+      return;
+    }
+
     let cancelled = false;
     const fallbackTex = createCassetteHeaderLabelTexture(album, null);
     setLabelTex(fallbackTex);

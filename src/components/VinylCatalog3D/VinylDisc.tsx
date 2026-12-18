@@ -9,10 +9,10 @@ import { VinylRecordGLB } from './VinylRecordGLB';
 import {
   createBackCoverTexture,
   createRealisticFrontTexture,
-  createSleeveCardboardMaps,
-  createSleeveOpeningEdgeTexture,
   createSpineTexture,
   extractDominantColor,
+  getSharedSleeveCardboardMaps,
+  getSharedSleeveOpeningEdgeTexture,
 } from './vinylTextures';
 
 interface VinylDiscProps {
@@ -53,17 +53,9 @@ export const VinylDisc: React.FC<VinylDiscProps> = ({
     createRealisticFrontTexture(album, null)
   );
 
-  // Shared surface maps
-  const cardboardMaps = useMemo(() => createSleeveCardboardMaps(), []);
-  const sleeveOpenEdgeTex = useMemo(() => createSleeveOpeningEdgeTexture(), []);
-
-  useEffect(() => {
-    return () => {
-      cardboardMaps.bumpMap.dispose();
-      cardboardMaps.roughnessMap.dispose();
-      sleeveOpenEdgeTex.dispose();
-    };
-  }, [cardboardMaps, sleeveOpenEdgeTex]);
+  // Shared surface maps (singleton across all discs)
+  const cardboardMaps = useMemo(() => getSharedSleeveCardboardMaps(), []);
+  const sleeveOpenEdgeTex = useMemo(() => getSharedSleeveOpeningEdgeTexture(), []);
 
   // Load real cover texture
   useEffect(() => {
@@ -338,10 +330,12 @@ export const VinylDisc: React.FC<VinylDiscProps> = ({
             <boxGeometry args={[3, 3, 0.1]} />
           </mesh>
 
-          {/* 2. Real 3D Vinyl Record GLB (7" or 12", closed until Play is pressed) */}
-          <group ref={mediaGroupRef} position={[0, 0, -0.022]}>
-            <VinylRecordGLB album={album} onClick={handleClick} />
-          </group>
+          {/* 2. Real 3D Vinyl Record (only mounted when selected to keep initial load fast) */}
+          {selectedId === album.id && (
+            <group ref={mediaGroupRef} position={[0, 0, -0.022]}>
+              <VinylRecordGLB album={album} onClick={handleClick} />
+            </group>
+          )}
         </>
       )}
 

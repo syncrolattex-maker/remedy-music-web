@@ -39,6 +39,45 @@ export function extractDominantColor(img: HTMLImageElement, fallback: string): s
   }
 }
 
+let cachedSleeveCardboardMaps: {
+  bumpMap: THREE.CanvasTexture;
+  roughnessMap: THREE.CanvasTexture;
+} | null = null;
+
+export function getSharedSleeveCardboardMaps(): {
+  bumpMap: THREE.CanvasTexture;
+  roughnessMap: THREE.CanvasTexture;
+} {
+  if (!cachedSleeveCardboardMaps) {
+    cachedSleeveCardboardMaps = createSleeveCardboardMaps();
+  }
+  return cachedSleeveCardboardMaps;
+}
+
+let cachedSleeveOpenEdgeTex: THREE.CanvasTexture | null = null;
+
+export function getSharedSleeveOpeningEdgeTexture(): THREE.CanvasTexture {
+  if (!cachedSleeveOpenEdgeTex) {
+    cachedSleeveOpenEdgeTex = createSleeveOpeningEdgeTexture();
+  }
+  return cachedSleeveOpenEdgeTex;
+}
+
+let cachedVinylSurfaceMaps: {
+  bumpMap: THREE.CanvasTexture;
+  roughnessMap: THREE.CanvasTexture;
+} | null = null;
+
+export function getSharedVinylSurfaceMaps(): {
+  bumpMap: THREE.CanvasTexture;
+  roughnessMap: THREE.CanvasTexture;
+} {
+  if (!cachedVinylSurfaceMaps) {
+    cachedVinylSurfaceMaps = createVinylSurfaceMaps();
+  }
+  return cachedVinylSurfaceMaps;
+}
+
 /**
  * Generates shared cardboard paper grain bump & roughness maps for vinyl sleeves.
  */

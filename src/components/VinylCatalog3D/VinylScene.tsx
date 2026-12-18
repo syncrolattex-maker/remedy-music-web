@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { VinylAlbum } from './types';
@@ -61,8 +61,8 @@ const SceneContent: React.FC<SceneContentProps> = ({
         intensity={1.25}
         color="#ffffff"
         castShadow
-        shadow-mapSize-width={1024}
-        shadow-mapSize-height={1024}
+        shadow-mapSize-width={isMobile ? 512 : 1024}
+        shadow-mapSize-height={isMobile ? 512 : 1024}
         shadow-camera-near={1}
         shadow-camera-far={24}
         shadow-camera-left={-10}
@@ -129,31 +129,45 @@ export const VinylScene: React.FC<VinylSceneProps> = ({
   onPlayToggle,
   onBackgroundClick,
 }) => {
+  const [ready, setReady] = useState(false);
+
   return (
-    <Canvas
-      shadows
-      dpr={[1, 2]}
-      camera={{ fov: 42, near: 0.1, far: 50, position: [0, 0.95, 7.6] }}
-      gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
-      style={{ background: 'transparent' }}
-      onPointerMissed={() => {
-        if (!wasDraggedRef.current) {
-          onBackgroundClick();
-        }
-      }}
-    >
-      <SceneContent
-        albums={albums}
-        focusTarget={focusTarget}
-        spreadTarget={spreadTarget}
-        selectedId={selectedId}
-        playingAlbumId={playingAlbumId}
-        isPlaying={isPlaying}
-        isMobile={isMobile}
-        wasDraggedRef={wasDraggedRef}
-        onSelect={onSelect}
-        onPlayToggle={onPlayToggle}
-      />
-    </Canvas>
+    <div className="relative w-full h-full">
+      {!ready && (
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 pointer-events-none z-10">
+          <div className="w-10 h-10 border-4 border-zinc-800 border-t-[#FFDE00] rounded-full animate-spin" />
+          <span className="font-mono text-xs uppercase tracking-widest text-zinc-400">
+            Cargando escena 3D...
+          </span>
+        </div>
+      )}
+      <Canvas
+        shadows
+        dpr={isMobile ? [1, 1.5] : [1, 2]}
+        camera={{ fov: 42, near: 0.1, far: 50, position: [0, 0.95, 7.6] }}
+        gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
+        className={`transition-opacity duration-300 ${ready ? 'opacity-100' : 'opacity-0'}`}
+        style={{ background: 'transparent' }}
+        onCreated={() => setReady(true)}
+        onPointerMissed={() => {
+          if (!wasDraggedRef.current) {
+            onBackgroundClick();
+          }
+        }}
+      >
+        <SceneContent
+          albums={albums}
+          focusTarget={focusTarget}
+          spreadTarget={spreadTarget}
+          selectedId={selectedId}
+          playingAlbumId={playingAlbumId}
+          isPlaying={isPlaying}
+          isMobile={isMobile}
+          wasDraggedRef={wasDraggedRef}
+          onSelect={onSelect}
+          onPlayToggle={onPlayToggle}
+        />
+      </Canvas>
+    </div>
   );
 };

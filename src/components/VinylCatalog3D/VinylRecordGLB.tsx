@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import * as THREE from 'three';
 import { ThreeEvent } from '@react-three/fiber';
 import { VinylAlbum } from './types';
-import { createRealisticVinylColorTexture, createVinylSurfaceMaps } from './vinylTextures';
+import { createRealisticVinylColorTexture, getSharedVinylSurfaceMaps } from './vinylTextures';
 
 interface VinylRecordGLBProps {
   album: VinylAlbum;
@@ -62,13 +62,7 @@ export const VinylRecordGLB: React.FC<VinylRecordGLBProps> = ({ album, onClick }
     createRealisticVinylColorTexture(album, null)
   );
 
-  const surfaceMaps = useMemo(() => createVinylSurfaceMaps(), []);
-  useEffect(() => {
-    return () => {
-      surfaceMaps.bumpMap.dispose();
-      surfaceMaps.roughnessMap.dispose();
-    };
-  }, [surfaceMaps]);
+  const surfaceMaps = useMemo(() => getSharedVinylSurfaceMaps(), []);
 
   useEffect(() => {
     let cancelled = false;
