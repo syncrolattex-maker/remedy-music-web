@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, useLocation, Link } from 'react-router-dom';
-import { Play, Pause, CreditCard, Search, X, Truck } from 'lucide-react';
+import { Play, Pause, CreditCard, Search, X, Truck, Box, LayoutGrid } from 'lucide-react';
 import { Track } from '../App';
 import { getBaseShippingPrice, getItemFormatBadge } from '../lib/shipping';
 import { DEFAULT_CATALOG, getCatalogCoverUrl } from '../data/catalog';
 import { fetchMergedCatalog } from '../lib/catalogStore';
+import { VinylCatalog3D } from '../components/VinylCatalog3D/VinylCatalog3D';
+import { trackToVinylAlbum } from '../components/VinylCatalog3D/types';
 
 interface CatalogProps {
   currentTrack: Track | null;
@@ -107,6 +109,9 @@ const AlbumCard: React.FC<AlbumCardProps> = ({ track, currentTrack, isPlaying, o
     if (track.id === '45-3') {
       return '/catalog/compro_oro_record.png';
     }
+    if (track.id === '45-4') {
+      return '/catalog/we_can_fly_record.jpg';
+    }
     if (track.id === 'rap-2') {
       return '/catalog/safary_record.jpg';
     }
@@ -126,7 +131,7 @@ const AlbumCard: React.FC<AlbumCardProps> = ({ track, currentTrack, isPlaying, o
       return '/catalog/geometria_variable_tape.png';
     }
     if (track.id === '45-5') {
-      return '/catalog/voyager_record.png';
+      return '/catalog/voyager_record.jpg';
     }
     return '';
   };
@@ -496,6 +501,7 @@ export const Catalog = ({ currentTrack, isPlaying, onPlayTrack, onBuyTrack }: Ca
   const activeFilter = mapParamToFilter(subfamily);
 
   const [catalogTracks, setCatalogTracks] = useState<Track[]>(DEFAULT_CATALOG);
+  const [viewMode, setViewMode] = useState<'grid' | '3d'>('3d');
 
   useEffect(() => {
     let active = true;
@@ -589,26 +595,56 @@ export const Catalog = ({ currentTrack, isPlaying, onPlayTrack, onBuyTrack }: Ca
             })}
           </nav>
 
-          <div className="relative w-full lg:w-72 shrink-0">
-            <Search className="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input
-              type="search"
-              value={searchQuery}
-              onChange={(e) => updateSearch(e.target.value)}
-              placeholder="Buscar artista, disco o tema..."
-              aria-label="Buscar en el catálogo"
-              className="w-full pl-9 pr-9 py-2.5 bg-zinc-950 border-2 border-zinc-800 focus:border-[#00F0FF] text-white font-mono text-xs placeholder:text-zinc-500 focus:outline-none"
-            />
-            {searchQuery && (
+          <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto">
+            {/* View Mode Toggle: Grid / 3D (hidden — keeping grid code intact) */}
+            <div className="hidden border-2 border-zinc-800 bg-black shrink-0" role="group" aria-label="Modo de visualización">
               <button
                 type="button"
-                onClick={() => updateSearch('')}
-                aria-label="Limpiar búsqueda"
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white cursor-pointer"
+                onClick={() => setViewMode('grid')}
+                className={`px-3 py-2.5 font-mono text-xs font-bold uppercase flex items-center gap-1.5 cursor-pointer ${
+                  viewMode === 'grid'
+                    ? 'bg-[#00F0FF] text-black'
+                    : 'text-zinc-400 hover:text-white'
+                }`}
               >
-                <X className="w-4 h-4" />
+                <LayoutGrid className="w-3.5 h-3.5" />
+                Cuadrícula
               </button>
-            )}
+              <button
+                type="button"
+                onClick={() => setViewMode('3d')}
+                className={`px-3 py-2.5 border-l-2 border-zinc-800 font-mono text-xs font-bold uppercase flex items-center gap-1.5 cursor-pointer ${
+                  viewMode === '3d'
+                    ? 'bg-[#FFDE00] text-black'
+                    : 'text-zinc-400 hover:text-white'
+                }`}
+              >
+                <Box className="w-3.5 h-3.5" />
+                Vista 3D
+              </button>
+            </div>
+
+            <div className="relative flex-1 lg:w-64 shrink-0">
+              <Search className="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => updateSearch(e.target.value)}
+                placeholder="Buscar artista, disco o tema..."
+                aria-label="Buscar en el catálogo"
+                className="w-full pl-9 pr-9 py-2.5 bg-zinc-950 border-2 border-zinc-800 focus:border-[#00F0FF] text-white font-mono text-xs placeholder:text-zinc-500 focus:outline-none"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => updateSearch('')}
+                  aria-label="Limpiar búsqueda"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              )}
+            </div>
           </div>
         </div>
 
@@ -630,6 +666,18 @@ export const Catalog = ({ currentTrack, isPlaying, onPlayTrack, onBuyTrack }: Ca
                 </button>
               )}
             </div>
+          ) : viewMode === '3d' ? (
+            <VinylCatalog3D
+              albums={filteredTracks.map((t, idx) => trackToVinylAlbum(t, idx))}
+              onPurchase={(album) => onBuyTrack(album.rawTrack, 'Standard')}
+              filters={filters}
+              activeFilter={activeFilter}
+              onSelectFilter={(f) => {
+                const queryParam = searchQuery ? `?search=${encodeURIComponent(searchQuery)}` : '';
+                navigate(`/catalogo/${mapFilterToParam(f)}${queryParam}`);
+              }}
+              onBackHome={() => navigate('/')}
+            />
           ) : (
             sections.map((section) => {
               const sectionTracks = filteredTracks.filter(t => getSubfamily(t) === section);
