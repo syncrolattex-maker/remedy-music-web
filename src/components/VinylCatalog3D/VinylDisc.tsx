@@ -202,20 +202,30 @@ export const VinylDisc: React.FC<VinylDiscProps> = ({
     let targetRotY = Math.PI / 2;
     let targetRotZ = 0;
 
+    let targetScale = 1;
+
     if (isSelected) {
       const perspCam = camera as THREE.PerspectiveCamera;
-      const selectedZ = isMobile ? 2.0 : 2.9;
+      const selectedZ = isMobile ? 3.1 : 2.9;
       const dist = Math.max(1, perspCam.position.z - selectedZ);
       const vFovRad = THREE.MathUtils.degToRad(perspCam.fov || 42);
       const visibleHeight = 2 * Math.tan(vFovRad / 2) * dist;
       const visibleWidth = visibleHeight * (perspCam.aspect || 1);
 
-      const ndcX = isMobile ? (isPlaying ? -0.18 : 0) : -0.44;
-      const ndcY = isMobile ? 0.44 : 0.02;
+      if (isMobile) {
+        const itemW = isPlaying ? (isCassette ? 3.7 : 4.25) : isCassette ? 2.1 : 3.05;
+        const itemH = isCassette ? 3.15 : 3.05;
+        const maxW = visibleWidth * (isPlaying ? 0.9 : 0.82);
+        const maxH = visibleHeight * 0.84;
+        targetScale = THREE.MathUtils.clamp(Math.min(maxW / itemW, maxH / itemH), 0.72, 1.25);
+      }
+
+      const ndcX = isMobile ? (isPlaying ? -0.16 : 0) : -0.44;
+      const ndcY = isMobile ? 0.0 : 0.02;
 
       projVec.set(
         perspCam.position.x + ndcX * (visibleWidth * 0.5),
-        (isMobile ? 0.25 : 0.45) + ndcY * (visibleHeight * 0.5),
+        (isMobile ? 0.12 : 0.45) + ndcY * (visibleHeight * 0.5),
         selectedZ
       );
 
@@ -264,7 +274,6 @@ export const VinylDisc: React.FC<VinylDiscProps> = ({
     }
 
     const dampLambda = isSelected ? 9 : 8;
-    const targetScale = isSelected && isMobile ? 0.72 : 1;
     const nextScale = THREE.MathUtils.damp(group.scale.x, targetScale, dampLambda, dt);
     group.scale.setScalar(nextScale);
     group.position.x = THREE.MathUtils.damp(group.position.x, targetX, dampLambda, dt);
@@ -336,8 +345,8 @@ export const VinylDisc: React.FC<VinylDiscProps> = ({
         </>
       )}
 
-      {/* 3. Frontal Play/Pause Button (visible once selected) */}
-      {showPlayButton && (
+      {/* 3. Frontal Play/Pause Button (desktop only; mobile uses DetailPanel player) */}
+      {showPlayButton && !isMobile && (
         <Html position={playBtnPos} center distanceFactor={8}>
           <button
             type="button"

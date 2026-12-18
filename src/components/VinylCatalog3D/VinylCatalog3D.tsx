@@ -199,6 +199,18 @@ export const VinylCatalog3D: React.FC<VinylCatalog3DProps> = ({
     return null;
   }
 
+  // Lock outer html + body scroll while fullscreen 3D catalog is mounted
+  useEffect(() => {
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    const prevBodyOverflow = document.body.style.overflow;
+    document.documentElement.style.overflow = 'hidden';
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      document.body.style.overflow = prevBodyOverflow;
+    };
+  }, []);
+
   return (
     <section
       aria-label="Navegación 3D de vinilos"
@@ -207,8 +219,8 @@ export const VinylCatalog3D: React.FC<VinylCatalog3DProps> = ({
       }`}
     >
       {/* Top 3D Controls Bar */}
-      <div className="shrink-0 flex flex-col md:flex-row md:items-center md:justify-between gap-2 border-2 border-zinc-800 bg-zinc-950/90 px-2.5 py-2 sm:px-3">
-        <div className="flex items-center gap-2 min-w-0 overflow-x-auto no-scrollbar">
+      <div className="shrink-0 flex flex-col md:flex-row md:items-center md:justify-between gap-1.5 sm:gap-2 border-2 border-zinc-800 bg-zinc-950/90 px-2 py-1.5 sm:px-3 sm:py-2">
+        <div className="flex items-center gap-1 sm:gap-2 min-w-0 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {onExit3D ? (
             <button
               type="button"
@@ -217,9 +229,9 @@ export const VinylCatalog3D: React.FC<VinylCatalog3DProps> = ({
                 setSelectedId(null);
                 onExit3D();
               }}
-              className="px-2.5 py-1.5 bg-[#151515] hover:bg-[#FFDE00] hover:text-black text-white border-2 border-zinc-700 hover:border-black font-mono text-[11px] sm:text-xs font-bold uppercase flex items-center gap-1.5 shrink-0 cursor-pointer"
+              className="px-2 sm:px-2.5 py-1.5 bg-[#151515] hover:bg-[#FFDE00] hover:text-black text-white border-2 border-zinc-700 hover:border-black font-mono text-[10px] sm:text-xs font-bold uppercase flex items-center gap-1 shrink-0 cursor-pointer"
             >
-              <ArrowLeft className="w-3.5 h-3.5" />
+              <ArrowLeft className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
               Cuadrícula
             </button>
           ) : (
@@ -231,9 +243,9 @@ export const VinylCatalog3D: React.FC<VinylCatalog3DProps> = ({
                   setSelectedId(null);
                   onBackHome();
                 }}
-                className="px-2.5 py-1.5 bg-[#151515] hover:bg-[#FFDE00] hover:text-black text-white border-2 border-zinc-700 hover:border-black font-mono text-[11px] sm:text-xs font-bold uppercase flex items-center gap-1.5 shrink-0 cursor-pointer"
+                className="px-2 sm:px-2.5 py-1.5 bg-[#151515] hover:bg-[#FFDE00] hover:text-black text-white border-2 border-zinc-700 hover:border-black font-mono text-[10px] sm:text-xs font-bold uppercase flex items-center gap-1 shrink-0 cursor-pointer"
               >
-                <ArrowLeft className="w-3.5 h-3.5" />
+                <ArrowLeft className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                 Inicio
               </button>
             )
@@ -253,7 +265,7 @@ export const VinylCatalog3D: React.FC<VinylCatalog3DProps> = ({
                       setSelectedId(null);
                       onSelectFilter(f);
                     }}
-                    className={`px-2 sm:px-2.5 py-1 border-2 font-mono text-[10px] sm:text-[11px] font-bold uppercase whitespace-nowrap transition-colors cursor-pointer ${
+                    className={`px-1.5 sm:px-2.5 py-1.5 sm:py-1 border-2 font-mono text-[10px] sm:text-[11px] font-bold uppercase whitespace-nowrap transition-colors cursor-pointer ${
                       isActive
                         ? 'bg-[#FFDE00] text-black border-black'
                         : 'bg-[#151515] text-zinc-300 border-zinc-800 hover:border-zinc-500 hover:text-white'
@@ -270,19 +282,26 @@ export const VinylCatalog3D: React.FC<VinylCatalog3DProps> = ({
             {focusedIndex + 1} / {albums.length}
           </span>
           {focusedAlbum && (
-            <div className="hidden sm:block min-w-0 font-mono text-xs truncate max-w-[180px] lg:max-w-xs">
+            <div className="hidden md:block min-w-0 font-mono text-xs truncate max-w-[180px] lg:max-w-xs">
               <strong className="text-white uppercase">{focusedAlbum.title}</strong>
               <span className="text-zinc-400"> — {focusedAlbum.artist}</span>
             </div>
           )}
         </div>
 
-        <div className="flex items-center justify-between md:justify-end gap-1.5 sm:gap-2">
-          <span className="md:hidden font-mono text-[11px] font-bold text-[#00F0FF] uppercase shrink-0">
-            {focusedIndex + 1}/{albums.length}
-          </span>
+        <div className="flex items-center justify-between md:justify-end gap-2 min-w-0">
+          <div className="flex items-center gap-1.5 min-w-0 md:hidden">
+            <span className="font-mono text-[11px] font-bold text-[#00F0FF] uppercase shrink-0">
+              {focusedIndex + 1}/{albums.length}
+            </span>
+            {focusedAlbum && (
+              <span className="font-mono text-[11px] font-bold text-white uppercase truncate">
+                {focusedAlbum.title}
+              </span>
+            )}
+          </div>
 
-          <div className="flex items-center gap-1.5 sm:gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
               type="button"
               onClick={() => {
@@ -290,17 +309,18 @@ export const VinylCatalog3D: React.FC<VinylCatalog3DProps> = ({
                 setSelectedId(null);
                 setSpreadTarget((prev) => (prev < 0.5 ? 1 : 0));
               }}
-              className="px-2.5 sm:px-3.5 py-1.5 sm:py-2 bg-[#151515] hover:bg-[#222] text-white border-2 border-zinc-700 hover:border-[#FFDE00] font-mono text-[11px] sm:text-xs font-bold uppercase flex items-center gap-1.5 cursor-pointer"
+              aria-label={spreadTarget < 0.5 ? 'Vista Portadas' : 'Vista Estantería'}
+              className="p-1.5 sm:px-3.5 sm:py-2 bg-[#151515] hover:bg-[#222] text-white border-2 border-zinc-700 hover:border-[#FFDE00] font-mono text-[10px] sm:text-xs font-bold uppercase flex items-center gap-1.5 cursor-pointer"
             >
               {spreadTarget < 0.5 ? (
                 <>
-                  <LayoutGrid className="w-3.5 h-3.5 text-[#FFDE00]" />
-                  <span className="hidden sm:inline">Vista </span>Portadas
+                  <LayoutGrid className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-[#FFDE00]" />
+                  <span className="hidden sm:inline">Vista Portadas</span>
                 </>
               ) : (
                 <>
-                  <Layers className="w-3.5 h-3.5 text-[#00F0FF]" />
-                  <span className="hidden sm:inline">Vista </span>Estantería
+                  <Layers className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-[#00F0FF]" />
+                  <span className="hidden sm:inline">Vista Estantería</span>
                 </>
               )}
             </button>
@@ -338,7 +358,9 @@ export const VinylCatalog3D: React.FC<VinylCatalog3DProps> = ({
               <button
                 type="button"
                 onClick={() => handlePlayToggle(focusedAlbum, 0)}
-                className="px-2.5 sm:px-3.5 py-1.5 sm:py-2 bg-[#FF0055] hover:bg-white hover:text-black text-white border-2 border-black font-mono text-[11px] sm:text-xs font-black uppercase flex items-center gap-1 sm:gap-1.5 shadow-[2px_2px_0_0_#000] sm:shadow-[3px_3px_0_0_#000] active:translate-x-0.5 active:translate-y-0.5 cursor-pointer"
+                className={`${
+                  selectedAlbum ? 'hidden md:flex' : 'flex'
+                } px-2.5 sm:px-3.5 py-1.5 sm:py-2 bg-[#FF0055] hover:bg-white hover:text-black text-white border-2 border-black font-mono text-[10px] sm:text-xs font-black uppercase items-center gap-1 sm:gap-1.5 shadow-[2px_2px_0_0_#000] sm:shadow-[3px_3px_0_0_#000] active:translate-x-0.5 active:translate-y-0.5 cursor-pointer`}
               >
                 {audioState.isPlaying && audioState.albumId === focusedAlbum.id ? (
                   <>
@@ -358,7 +380,7 @@ export const VinylCatalog3D: React.FC<VinylCatalog3DProps> = ({
               <button
                 type="button"
                 onClick={() => handleSelectAlbum(focusedAlbum)}
-                className="px-2.5 sm:px-3.5 py-1.5 sm:py-2 bg-[#FFDE00] text-black border-2 border-black font-mono text-[11px] sm:text-xs font-black uppercase flex items-center gap-1 sm:gap-1.5 shadow-[2px_2px_0_0_#00F0FF] sm:shadow-[3px_3px_0_0_#00F0FF] active:translate-x-0.5 active:translate-y-0.5 cursor-pointer"
+                className="px-2.5 sm:px-3.5 py-1.5 sm:py-2 bg-[#FFDE00] text-black border-2 border-black font-mono text-[10px] sm:text-xs font-black uppercase flex items-center gap-1 sm:gap-1.5 shadow-[2px_2px_0_0_#00F0FF] sm:shadow-[3px_3px_0_0_#00F0FF] active:translate-x-0.5 active:translate-y-0.5 cursor-pointer"
               >
                 <Disc className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">Abrir disco</span>

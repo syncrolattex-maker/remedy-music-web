@@ -45,17 +45,26 @@ export const DetailPanel: React.FC<DetailPanelProps> = ({
     onSeek(ratio);
   };
 
+  const buyLabel =
+    album.format === 'cassette'
+      ? 'Comprar Cassette'
+      : album.format === 'beats'
+      ? 'Comprar'
+      : album.shippingFormat === 'single'
+      ? 'Comprar Single 7”'
+      : 'Comprar LP';
+
   return (
     <aside
       aria-label={`Detalles de ${album.title}`}
-      className={`fixed z-50 inset-x-0 bottom-0 md:inset-x-auto md:top-20 md:right-6 md:w-[400px] max-h-[46dvh] md:max-h-none bg-[#121212] text-white border-4 border-black shadow-[0_-6px_0_0_#FFDE00] md:shadow-[8px_8px_0_0_#FFDE00] flex flex-col overflow-hidden ${
+      className={`shrink-0 w-full h-[48dvh] md:h-auto md:fixed z-50 md:inset-x-auto md:top-20 md:right-6 md:w-[400px] bg-[#121212] text-white border-4 border-black shadow-[0_-6px_0_0_#FFDE00] md:shadow-[8px_8px_0_0_#FFDE00] flex flex-col overflow-hidden ${
         hasBottomPlayer ? 'md:bottom-24' : 'md:bottom-6'
       }`}
     >
       {/* Header */}
-      <div className="p-3 md:p-4 border-b-2 border-zinc-800 bg-black flex items-start justify-between gap-2.5 md:gap-3 shrink-0">
-        <div className="flex items-center gap-2.5 md:gap-3 min-w-0">
-          <div className="w-11 h-11 md:w-14 md:h-14 border-2 border-zinc-700 bg-zinc-900 shrink-0 overflow-hidden flex items-center justify-center">
+      <div className="p-2.5 md:p-4 border-b-2 border-zinc-800 bg-black flex items-start justify-between gap-2 md:gap-3 shrink-0">
+        <div className="flex items-center gap-2 md:gap-3 min-w-0">
+          <div className="w-10 h-10 md:w-14 md:h-14 border-2 border-zinc-700 bg-zinc-900 shrink-0 overflow-hidden flex items-center justify-center">
             {album.coverUrl ? (
               <img src={album.coverUrl} alt={album.title} className="w-full h-full object-cover" />
             ) : (
@@ -63,17 +72,17 @@ export const DetailPanel: React.FC<DetailPanelProps> = ({
             )}
           </div>
           <div className="min-w-0">
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="font-mono text-[10px] font-bold bg-[#00F0FF] text-black px-1.5 py-0.5">
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <span className="font-mono text-[9px] md:text-[10px] font-bold bg-[#00F0FF] text-black px-1.5 py-0.5">
                 {album.catalogNumber}
               </span>
               {album.soldOut && (
-                <span className="font-mono text-[10px] font-black bg-[#FF0055] text-white px-1.5 py-0.5 uppercase">
+                <span className="font-mono text-[9px] md:text-[10px] font-black bg-[#FF0055] text-white px-1.5 py-0.5 uppercase">
                   Agotado
                 </span>
               )}
             </div>
-            <h3 className="font-heading text-xl md:text-2xl uppercase leading-none text-white truncate mt-1">
+            <h3 className="font-heading text-lg md:text-2xl uppercase leading-none text-white truncate mt-0.5 md:mt-1">
               {album.title}
             </h3>
             <p className="font-mono text-[11px] md:text-xs text-zinc-400 truncate mt-0.5">{album.artist}</p>
@@ -91,7 +100,7 @@ export const DetailPanel: React.FC<DetailPanelProps> = ({
       </div>
 
       {/* Compact Demo Player */}
-      <div className="p-3.5 border-b-2 border-zinc-800 bg-zinc-950 flex flex-col gap-2 shrink-0">
+      <div className="p-2.5 md:p-3.5 border-b-2 border-zinc-800 bg-zinc-950 flex flex-col gap-1.5 md:gap-2 shrink-0">
         <div className="flex items-center justify-between gap-3">
           <button
             type="button"
@@ -134,7 +143,7 @@ export const DetailPanel: React.FC<DetailPanelProps> = ({
       </div>
 
       {/* Tabs Navigation */}
-      <div className="grid grid-cols-3 border-b-2 border-zinc-800 bg-black font-mono text-xs font-bold uppercase shrink-0">
+      <div className="grid grid-cols-3 border-b-2 border-zinc-800 bg-black font-mono text-[11px] md:text-xs font-bold uppercase shrink-0">
         {(['detalles', 'tracklist', 'notas'] as const).map((tab) => {
           const isActive = activeTab === tab;
           return (
@@ -142,7 +151,7 @@ export const DetailPanel: React.FC<DetailPanelProps> = ({
               key={tab}
               type="button"
               onClick={() => setActiveTab(tab)}
-              className={`py-2.5 text-center border-r last:border-r-0 border-zinc-800 cursor-pointer ${
+              className={`py-1.5 md:py-2.5 text-center border-r last:border-r-0 border-zinc-800 cursor-pointer ${
                 isActive ? 'bg-[#FFDE00] text-black' : 'text-zinc-400 hover:text-white'
               }`}
             >
@@ -153,7 +162,7 @@ export const DetailPanel: React.FC<DetailPanelProps> = ({
       </div>
 
       {/* Tab Content */}
-      <div className="p-4 overflow-y-auto flex-1 font-mono text-xs space-y-4">
+      <div className="p-3 md:p-4 overflow-y-auto flex-1 font-mono text-xs space-y-3 md:space-y-4">
         {activeTab === 'detalles' && (
           <div className="space-y-3">
             <div className="flex items-center justify-between border-b border-zinc-800 pb-2">
@@ -245,12 +254,12 @@ export const DetailPanel: React.FC<DetailPanelProps> = ({
       </div>
 
       {/* Fixed Purchase CTA */}
-      <div className="p-4 border-t-2 border-zinc-800 bg-black shrink-0">
+      <div className="p-2.5 md:p-4 border-t-2 border-zinc-800 bg-black shrink-0">
         <button
           type="button"
           disabled={album.soldOut}
           onClick={() => onPurchase && onPurchase(album)}
-          className={`w-full py-3 px-4 border-3 border-black font-mono font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-transform ${
+          className={`w-full py-2.5 md:py-3 px-4 border-3 border-black font-mono font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-transform ${
             album.soldOut
               ? 'bg-zinc-700 text-zinc-400 cursor-not-allowed'
               : 'bg-[#FFC439] hover:bg-[#FFDE00] text-black shadow-[4px_4px_0_0_#00F0FF] active:translate-x-0.5 active:translate-y-0.5 cursor-pointer'
@@ -259,7 +268,7 @@ export const DetailPanel: React.FC<DetailPanelProps> = ({
           <CreditCard className="w-4 h-4 stroke-[2.5]" />
           {album.soldOut
             ? 'Agotado'
-            : `Comprar LP · ${album.price.toFixed(2).replace('.', ',')} €`}
+            : `${buyLabel} · ${album.price.toFixed(2).replace('.', ',')} €`}
         </button>
       </div>
     </aside>

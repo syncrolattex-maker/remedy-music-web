@@ -34,8 +34,8 @@ const SceneContent: React.FC<SceneContentProps> = ({
   const spreadRef = useRef<number>(spreadTarget);
 
   useEffect(() => {
-    const targetY = isMobile ? 0.25 : 0.45;
-    camera.position.set(0, isMobile ? 0.8 : 0.95, isMobile ? 9.8 : 7.6);
+    const targetY = isMobile ? 0.12 : 0.45;
+    camera.position.set(0, isMobile ? 0.55 : 0.95, isMobile ? 8.4 : 7.6);
     camera.lookAt(0, targetY, 0);
   }, [camera, isMobile]);
 
@@ -44,9 +44,9 @@ const SceneContent: React.FC<SceneContentProps> = ({
     focusRef.current = THREE.MathUtils.damp(focusRef.current, focusTarget, 10, dt);
     spreadRef.current = THREE.MathUtils.damp(spreadRef.current, spreadTarget, 8, dt);
 
-    const targetY = isMobile ? 0.25 : 0.45;
-    const camZ = isMobile ? 9.8 : 7.6;
-    const camY = isMobile ? 0.8 : 0.95;
+    const targetY = isMobile ? 0.12 : 0.45;
+    const camZ = isMobile ? 8.4 : 7.6;
+    const camY = isMobile ? 0.55 : 0.95;
     camera.position.y = THREE.MathUtils.damp(camera.position.y, camY, 8, dt);
     camera.position.z = THREE.MathUtils.damp(camera.position.z, camZ, 8, dt);
     camera.lookAt(0, targetY, 0);
