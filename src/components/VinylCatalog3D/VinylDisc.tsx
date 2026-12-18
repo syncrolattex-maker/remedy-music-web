@@ -204,18 +204,18 @@ export const VinylDisc: React.FC<VinylDiscProps> = ({
 
     if (isSelected) {
       const perspCam = camera as THREE.PerspectiveCamera;
-      const selectedZ = isMobile ? 2.4 : 2.9;
+      const selectedZ = isMobile ? 2.0 : 2.9;
       const dist = Math.max(1, perspCam.position.z - selectedZ);
-      const vFovRad = THREE.MathUtils.degToRad(perspCam.fov || 45);
+      const vFovRad = THREE.MathUtils.degToRad(perspCam.fov || 42);
       const visibleHeight = 2 * Math.tan(vFovRad / 2) * dist;
       const visibleWidth = visibleHeight * (perspCam.aspect || 1);
 
-      const ndcX = isMobile ? 0 : -0.44;
-      const ndcY = isMobile ? 0.34 : 0.02;
+      const ndcX = isMobile ? (isPlaying ? -0.18 : 0) : -0.44;
+      const ndcY = isMobile ? 0.44 : 0.02;
 
       projVec.set(
         perspCam.position.x + ndcX * (visibleWidth * 0.5),
-        (isMobile ? 0.35 : 0.45) + ndcY * (visibleHeight * 0.5),
+        (isMobile ? 0.25 : 0.45) + ndcY * (visibleHeight * 0.5),
         selectedZ
       );
 
@@ -264,6 +264,9 @@ export const VinylDisc: React.FC<VinylDiscProps> = ({
     }
 
     const dampLambda = isSelected ? 9 : 8;
+    const targetScale = isSelected && isMobile ? 0.72 : 1;
+    const nextScale = THREE.MathUtils.damp(group.scale.x, targetScale, dampLambda, dt);
+    group.scale.setScalar(nextScale);
     group.position.x = THREE.MathUtils.damp(group.position.x, targetX, dampLambda, dt);
     group.position.y = THREE.MathUtils.damp(group.position.y, targetY, dampLambda, dt);
     group.position.z = THREE.MathUtils.damp(group.position.z, targetZ, dampLambda, dt);

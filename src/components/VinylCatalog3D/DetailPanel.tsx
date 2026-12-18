@@ -48,18 +48,18 @@ export const DetailPanel: React.FC<DetailPanelProps> = ({
   return (
     <aside
       aria-label={`Detalles de ${album.title}`}
-      className={`fixed z-50 inset-x-0 bottom-0 md:inset-x-auto md:top-20 md:right-6 md:w-[400px] max-h-[72vh] md:max-h-none bg-[#121212] text-white border-4 border-black shadow-[0_-6px_0_0_#FFDE00] md:shadow-[8px_8px_0_0_#FFDE00] flex flex-col overflow-hidden ${
+      className={`fixed z-50 inset-x-0 bottom-0 md:inset-x-auto md:top-20 md:right-6 md:w-[400px] max-h-[46dvh] md:max-h-none bg-[#121212] text-white border-4 border-black shadow-[0_-6px_0_0_#FFDE00] md:shadow-[8px_8px_0_0_#FFDE00] flex flex-col overflow-hidden ${
         hasBottomPlayer ? 'md:bottom-24' : 'md:bottom-6'
       }`}
     >
       {/* Header */}
-      <div className="p-4 border-b-2 border-zinc-800 bg-black flex items-start justify-between gap-3 shrink-0">
-        <div className="flex items-center gap-3 min-w-0">
-          <div className="w-14 h-14 border-2 border-zinc-700 bg-zinc-900 shrink-0 overflow-hidden flex items-center justify-center">
+      <div className="p-3 md:p-4 border-b-2 border-zinc-800 bg-black flex items-start justify-between gap-2.5 md:gap-3 shrink-0">
+        <div className="flex items-center gap-2.5 md:gap-3 min-w-0">
+          <div className="w-11 h-11 md:w-14 md:h-14 border-2 border-zinc-700 bg-zinc-900 shrink-0 overflow-hidden flex items-center justify-center">
             {album.coverUrl ? (
               <img src={album.coverUrl} alt={album.title} className="w-full h-full object-cover" />
             ) : (
-              <Disc className="w-6 h-6 text-zinc-500" />
+              <Disc className="w-5 h-5 md:w-6 md:h-6 text-zinc-500" />
             )}
           </div>
           <div className="min-w-0">
@@ -73,10 +73,10 @@ export const DetailPanel: React.FC<DetailPanelProps> = ({
                 </span>
               )}
             </div>
-            <h3 className="font-heading text-2xl uppercase leading-none text-white truncate mt-1">
+            <h3 className="font-heading text-xl md:text-2xl uppercase leading-none text-white truncate mt-1">
               {album.title}
             </h3>
-            <p className="font-mono text-xs text-zinc-400 truncate mt-0.5">{album.artist}</p>
+            <p className="font-mono text-[11px] md:text-xs text-zinc-400 truncate mt-0.5">{album.artist}</p>
           </div>
         </div>
 

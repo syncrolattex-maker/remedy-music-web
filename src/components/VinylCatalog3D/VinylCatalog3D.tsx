@@ -202,13 +202,13 @@ export const VinylCatalog3D: React.FC<VinylCatalog3DProps> = ({
   return (
     <section
       aria-label="Navegación 3D de vinilos"
-      className={`fixed inset-0 z-40 h-[100dvh] w-full bg-[#0a0a0a] flex flex-col overflow-hidden select-none p-2.5 sm:p-4 gap-2 ${
-        playingAlbum ? 'pb-28 md:pb-20' : ''
+      className={`fixed inset-0 z-40 h-[100dvh] w-full bg-[#0a0a0a] flex flex-col overflow-hidden select-none p-2 sm:p-4 gap-1.5 sm:gap-2 ${
+        playingAlbum && !(isMobile && selectedAlbum) ? 'pb-24 md:pb-20' : ''
       }`}
     >
       {/* Top 3D Controls Bar */}
-      <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 sm:gap-3 border-2 border-zinc-800 bg-zinc-950/90 px-3 py-2">
-        <div className="flex flex-wrap items-center gap-2 sm:gap-3 min-w-0">
+      <div className="shrink-0 flex flex-col md:flex-row md:items-center md:justify-between gap-2 border-2 border-zinc-800 bg-zinc-950/90 px-2.5 py-2 sm:px-3">
+        <div className="flex items-center gap-2 min-w-0 overflow-x-auto no-scrollbar">
           {onExit3D ? (
             <button
               type="button"
@@ -217,7 +217,7 @@ export const VinylCatalog3D: React.FC<VinylCatalog3DProps> = ({
                 setSelectedId(null);
                 onExit3D();
               }}
-              className="px-2.5 py-1.5 bg-[#151515] hover:bg-[#FFDE00] hover:text-black text-white border-2 border-zinc-700 hover:border-black font-mono text-xs font-bold uppercase flex items-center gap-1.5 shrink-0 cursor-pointer"
+              className="px-2.5 py-1.5 bg-[#151515] hover:bg-[#FFDE00] hover:text-black text-white border-2 border-zinc-700 hover:border-black font-mono text-[11px] sm:text-xs font-bold uppercase flex items-center gap-1.5 shrink-0 cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               Cuadrícula
@@ -231,7 +231,7 @@ export const VinylCatalog3D: React.FC<VinylCatalog3DProps> = ({
                   setSelectedId(null);
                   onBackHome();
                 }}
-                className="px-2.5 py-1.5 bg-[#151515] hover:bg-[#FFDE00] hover:text-black text-white border-2 border-zinc-700 hover:border-black font-mono text-xs font-bold uppercase flex items-center gap-1.5 shrink-0 cursor-pointer"
+                className="px-2.5 py-1.5 bg-[#151515] hover:bg-[#FFDE00] hover:text-black text-white border-2 border-zinc-700 hover:border-black font-mono text-[11px] sm:text-xs font-bold uppercase flex items-center gap-1.5 shrink-0 cursor-pointer"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 Inicio
@@ -240,7 +240,7 @@ export const VinylCatalog3D: React.FC<VinylCatalog3DProps> = ({
           )}
 
           {filters && filters.length > 0 && onSelectFilter && (
-            <div className="flex flex-wrap items-center gap-1">
+            <div className="flex items-center gap-1 shrink-0">
               {filters.map((f) => {
                 const isActive = f === activeFilter;
                 return (
@@ -253,7 +253,7 @@ export const VinylCatalog3D: React.FC<VinylCatalog3DProps> = ({
                       setSelectedId(null);
                       onSelectFilter(f);
                     }}
-                    className={`px-2.5 py-1 border-2 font-mono text-[11px] font-bold uppercase transition-colors cursor-pointer ${
+                    className={`px-2 sm:px-2.5 py-1 border-2 font-mono text-[10px] sm:text-[11px] font-bold uppercase whitespace-nowrap transition-colors cursor-pointer ${
                       isActive
                         ? 'bg-[#FFDE00] text-black border-black'
                         : 'bg-[#151515] text-zinc-300 border-zinc-800 hover:border-zinc-500 hover:text-white'
@@ -266,99 +266,106 @@ export const VinylCatalog3D: React.FC<VinylCatalog3DProps> = ({
             </div>
           )}
 
-          <span className="font-mono text-xs font-bold text-[#00F0FF] uppercase shrink-0">
+          <span className="hidden md:inline font-mono text-xs font-bold text-[#00F0FF] uppercase shrink-0">
             {focusedIndex + 1} / {albums.length}
           </span>
           {focusedAlbum && (
-            <div className="min-w-0 font-mono text-xs truncate max-w-[200px] sm:max-w-xs">
+            <div className="hidden sm:block min-w-0 font-mono text-xs truncate max-w-[180px] lg:max-w-xs">
               <strong className="text-white uppercase">{focusedAlbum.title}</strong>
               <span className="text-zinc-400"> — {focusedAlbum.artist}</span>
             </div>
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => {
-              if (selectedId) audioPreview.stop();
-              setSelectedId(null);
-              setSpreadTarget((prev) => (prev < 0.5 ? 1 : 0));
-            }}
-            className="px-3.5 py-2 bg-[#151515] hover:bg-[#222] text-white border-2 border-zinc-700 hover:border-[#FFDE00] font-mono text-xs font-bold uppercase flex items-center gap-1.5 cursor-pointer"
-          >
-            {spreadTarget < 0.5 ? (
-              <>
-                <LayoutGrid className="w-3.5 h-3.5 text-[#FFDE00]" />
-                Vista Portadas
-              </>
-            ) : (
-              <>
-                <Layers className="w-3.5 h-3.5 text-[#00F0FF]" />
-                Vista Estantería
-              </>
-            )}
-          </button>
+        <div className="flex items-center justify-between md:justify-end gap-1.5 sm:gap-2">
+          <span className="md:hidden font-mono text-[11px] font-bold text-[#00F0FF] uppercase shrink-0">
+            {focusedIndex + 1}/{albums.length}
+          </span>
 
-          <div className="flex items-center border-2 border-zinc-700 bg-black">
+          <div className="flex items-center gap-1.5 sm:gap-2">
             <button
               type="button"
               onClick={() => {
                 if (selectedId) audioPreview.stop();
                 setSelectedId(null);
-                setFocusTarget((prev) => clamp(Math.round(prev) - 1, 0, maxIndex));
+                setSpreadTarget((prev) => (prev < 0.5 ? 1 : 0));
               }}
-              disabled={focusedIndex <= 0}
-              aria-label="Disco anterior"
-              className="p-2 text-white hover:bg-[#FFDE00] hover:text-black disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
+              className="px-2.5 sm:px-3.5 py-1.5 sm:py-2 bg-[#151515] hover:bg-[#222] text-white border-2 border-zinc-700 hover:border-[#FFDE00] font-mono text-[11px] sm:text-xs font-bold uppercase flex items-center gap-1.5 cursor-pointer"
             >
-              <ChevronLeft className="w-4 h-4" />
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                if (selectedId) audioPreview.stop();
-                setSelectedId(null);
-                setFocusTarget((prev) => clamp(Math.round(prev) + 1, 0, maxIndex));
-              }}
-              disabled={focusedIndex >= maxIndex}
-              aria-label="Siguiente disco"
-              className="p-2 border-l-2 border-zinc-700 text-white hover:bg-[#FFDE00] hover:text-black disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
-            >
-              <ChevronRight className="w-4 h-4" />
-            </button>
-          </div>
-
-          {focusedAlbum && (
-            <button
-              type="button"
-              onClick={() => handlePlayToggle(focusedAlbum, 0)}
-              className="px-3.5 py-2 bg-[#FF0055] hover:bg-white hover:text-black text-white border-2 border-black font-mono text-xs font-black uppercase flex items-center gap-1.5 shadow-[3px_3px_0_0_#000] active:translate-x-0.5 active:translate-y-0.5 cursor-pointer"
-            >
-              {audioState.isPlaying && audioState.albumId === focusedAlbum.id ? (
+              {spreadTarget < 0.5 ? (
                 <>
-                  <Pause className="w-3.5 h-3.5 fill-current" />
-                  Pausar
+                  <LayoutGrid className="w-3.5 h-3.5 text-[#FFDE00]" />
+                  <span className="hidden sm:inline">Vista </span>Portadas
                 </>
               ) : (
                 <>
-                  <Play className="w-3.5 h-3.5 fill-current" />
-                  Reproducir
+                  <Layers className="w-3.5 h-3.5 text-[#00F0FF]" />
+                  <span className="hidden sm:inline">Vista </span>Estantería
                 </>
               )}
             </button>
-          )}
 
-          {focusedAlbum && !selectedAlbum && (
-            <button
-              type="button"
-              onClick={() => handleSelectAlbum(focusedAlbum)}
-              className="px-3.5 py-2 bg-[#FFDE00] text-black border-2 border-black font-mono text-xs font-black uppercase flex items-center gap-1.5 shadow-[3px_3px_0_0_#00F0FF] active:translate-x-0.5 active:translate-y-0.5 cursor-pointer"
-            >
-              <Disc className="w-3.5 h-3.5" />
-              Abrir disco
-            </button>
-          )}
+            <div className="flex items-center border-2 border-zinc-700 bg-black">
+              <button
+                type="button"
+                onClick={() => {
+                  if (selectedId) audioPreview.stop();
+                  setSelectedId(null);
+                  setFocusTarget((prev) => clamp(Math.round(prev) - 1, 0, maxIndex));
+                }}
+                disabled={focusedIndex <= 0}
+                aria-label="Disco anterior"
+                className="p-1.5 sm:p-2 text-white hover:bg-[#FFDE00] hover:text-black disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  if (selectedId) audioPreview.stop();
+                  setSelectedId(null);
+                  setFocusTarget((prev) => clamp(Math.round(prev) + 1, 0, maxIndex));
+                }}
+                disabled={focusedIndex >= maxIndex}
+                aria-label="Siguiente disco"
+                className="p-1.5 sm:p-2 border-l-2 border-zinc-700 text-white hover:bg-[#FFDE00] hover:text-black disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
+
+            {focusedAlbum && (
+              <button
+                type="button"
+                onClick={() => handlePlayToggle(focusedAlbum, 0)}
+                className="px-2.5 sm:px-3.5 py-1.5 sm:py-2 bg-[#FF0055] hover:bg-white hover:text-black text-white border-2 border-black font-mono text-[11px] sm:text-xs font-black uppercase flex items-center gap-1 sm:gap-1.5 shadow-[2px_2px_0_0_#000] sm:shadow-[3px_3px_0_0_#000] active:translate-x-0.5 active:translate-y-0.5 cursor-pointer"
+              >
+                {audioState.isPlaying && audioState.albumId === focusedAlbum.id ? (
+                  <>
+                    <Pause className="w-3.5 h-3.5 fill-current" />
+                    <span className="hidden sm:inline">Pausar</span>
+                  </>
+                ) : (
+                  <>
+                    <Play className="w-3.5 h-3.5 fill-current" />
+                    <span className="hidden sm:inline">Reproducir</span>
+                  </>
+                )}
+              </button>
+            )}
+
+            {focusedAlbum && !selectedAlbum && (
+              <button
+                type="button"
+                onClick={() => handleSelectAlbum(focusedAlbum)}
+                className="px-2.5 sm:px-3.5 py-1.5 sm:py-2 bg-[#FFDE00] text-black border-2 border-black font-mono text-[11px] sm:text-xs font-black uppercase flex items-center gap-1 sm:gap-1.5 shadow-[2px_2px_0_0_#00F0FF] sm:shadow-[3px_3px_0_0_#00F0FF] active:translate-x-0.5 active:translate-y-0.5 cursor-pointer"
+              >
+                <Disc className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Abrir disco</span>
+                <span className="sm:hidden">Abrir</span>
+              </button>
+            )}
+          </div>
         </div>
       </div>
 
@@ -384,8 +391,11 @@ export const VinylCatalog3D: React.FC<VinylCatalog3DProps> = ({
 
       {/* Subtle interaction hint */}
       {!playingAlbum && (
-        <p className="shrink-0 font-mono text-[11px] text-zinc-500 text-center py-0.5">
-          Haz clic en un disco para verlo de frente · Pulsa Play para sacar y reproducir el vinilo · Arrastra o usa las flechas para navegar
+        <p className="shrink-0 font-mono text-[10px] sm:text-[11px] text-zinc-500 text-center py-0.5 truncate">
+          <span className="sm:hidden">Toca un disco · Arrastra para navegar</span>
+          <span className="hidden sm:inline">
+            Haz clic en un disco para verlo de frente · Pulsa Play para sacar y reproducir el vinilo · Arrastra o usa las flechas para navegar
+          </span>
         </p>
       )}
 
@@ -402,19 +412,23 @@ export const VinylCatalog3D: React.FC<VinylCatalog3DProps> = ({
         />
       )}
 
-      {/* Global Remedy-Styled Bottom Player (opens on Play in 3D) */}
+      {/* Global Remedy-Styled Bottom Player (opens on Play in 3D; hidden on mobile when DetailPanel is open to avoid overlap) */}
       {playingAlbum && (
-        <div className="fixed bottom-0 left-0 w-full bg-[#FFDE00] text-black border-t-4 border-black z-50 p-4 md:px-8 flex flex-col gap-2 font-sans md:flex-row md:items-center md:justify-between shadow-[0_-8px_0_0_#000]">
+        <div
+          className={`fixed bottom-0 left-0 w-full bg-[#FFDE00] text-black border-t-4 border-black z-50 p-2.5 sm:p-4 md:px-8 flex-col gap-1.5 md:gap-2 font-sans md:flex-row md:items-center md:justify-between shadow-[0_-8px_0_0_#000] ${
+            selectedAlbum ? 'hidden md:flex' : 'flex'
+          }`}
+        >
           {/* Left: Spinning Vinyl Spool & Track Meta */}
-          <div className="flex items-center gap-4 min-w-[240px]">
+          <div className="flex items-center gap-3 md:gap-4 min-w-0 md:min-w-[240px]">
             <div
-              className={`w-12 h-12 rounded-full bg-black border-2 border-zinc-800 flex items-center justify-center relative flex-shrink-0 select-none ${
+              className={`w-9 h-9 md:w-12 md:h-12 rounded-full bg-black border-2 border-zinc-800 flex items-center justify-center relative flex-shrink-0 select-none ${
                 audioState.isPlaying ? 'animate-spin-slow' : ''
               }`}
             >
-              <div className="w-10 h-10 rounded-full border border-zinc-900 flex items-center justify-center">
-                <div className="w-6 h-6 rounded-full border border-zinc-900 flex items-center justify-center">
-                  <div className="w-4 h-4 rounded-full bg-[#FF0055]" />
+              <div className="w-7 h-7 md:w-10 md:h-10 rounded-full border border-zinc-900 flex items-center justify-center">
+                <div className="w-4 h-4 md:w-6 md:h-6 rounded-full border border-zinc-900 flex items-center justify-center">
+                  <div className="w-2.5 h-2.5 md:w-4 md:h-4 rounded-full bg-[#FF0055]" />
                 </div>
               </div>
               <div className="absolute w-1.5 h-1.5 rounded-full bg-black top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
